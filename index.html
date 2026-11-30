@@ -1354,28 +1354,29 @@
       return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
     }
 
+    // 그래프 색은 흰 배경·어두운 배경(앱 다크 모드, 브라우저 강제 다크) 어디서나 보이는 중간 톤으로 고정
     function chartTheme() {
-      const d = isDark();
       return {
-        grid: d ? 'rgba(148,163,184,0.18)' : '#eef2f7',
-        tick: d ? '#cbd5e1' : '#64748b',
-        title: d ? '#e2e8f0' : '#475569',
-        stdMedian: d ? 'rgba(226,232,240,0.9)' : 'rgba(100,116,139,0.85)',
-        stdOther: d ? 'rgba(148,163,184,0.55)' : 'rgba(148,163,184,0.5)',
-        tagMedian: d ? '#e2e8f0' : '#475569',
-        tagOther: d ? '#94a3b8' : '#94a3b8',
-        labelText: d ? '#0b1220' : '#ffffff',
-        palette: d ? ['#2dd4bf', '#a5b4fc', '#fb7185', '#fbbf24', '#c084fc', '#38bdf8', '#4ade80'] : PALETTE
+        grid: 'rgba(128,140,160,0.16)',
+        tick: '#8b95a7',
+        title: '#8b95a7',
+        stdMedian: 'rgba(128,140,160,0.95)',
+        stdOther: 'rgba(128,140,160,0.55)',
+        tagMedian: '#8b95a7',
+        tagOther: '#8b95a7',
+        labelText: '#ffffff',
+        palette: ['#0d9488', '#6366f1', '#e11d48', '#d97706', '#7c3aed', '#0284c7', '#16a34a']
       };
     }
 
-    function buildStandardDatasets(metric, gender, maxMonth) {
+    function buildStandardDatasets(metric, gender, fromMonth, toMonth) {
       const table = LMS_2017[metric] && LMS_2017[metric][gender];
       if (!table) return [];
-      const end = Math.min(table.length - 1, Math.max(12, Math.ceil(maxMonth)));
+      const start = Math.max(0, Math.floor(fromMonth));
+      const end = Math.min(table.length - 1, Math.ceil(toMonth));
       return STD_LINES.map((line, i) => {
         const data = [];
-        for (let mo = 0; mo <= end; mo++) {
+        for (let mo = start; mo <= end; mo++) {
           const y = lmsValueAtZ(table[mo], line.z);
           if (y !== null) data.push({ x: mo, y: Math.round(y * 10) / 10 });
         }
@@ -1428,18 +1429,23 @@
         .sort((a, b) => a.x - b.x));
 
       const datasets = [];
-      const maxAge = Math.max(0, ...childPoints.flat().map((p) => p.ageM));
+      const ages = childPoints.flat().map((p) => p.ageM);
+      const nowAge = calcAgeMonths(primaryChild.birthDate);
+      const minAge = ages.length ? Math.min(...ages) : Math.max(0, nowAge - 12);
+      const maxAge = ages.length ? Math.max(...ages) : nowAge;
+      const xMin = Math.max(0, Math.floor((minAge - 4) / 6) * 6);
+      const xMax = Math.ceil((maxAge + 5) / 6) * 6;
 
       if (xMode === 'age') {
         if (!isPctMode && state.showStandard && metric !== 'foot') {
-          datasets.push(...buildStandardDatasets(metric, primaryChild.gender, maxAge + 3));
+          datasets.push(...buildStandardDatasets(metric, primaryChild.gender, xMin, xMax));
         } else if (isPctMode) {
           datasets.push({
             label: '표준 50% (중앙값)',
             shortTag: '50%',
             isStandardLine: true,
             isMedian: true,
-            data: [{ x: 0, y: 50 }, { x: Math.max(12, Math.ceil(maxAge + 3)), y: 50 }],
+            data: [{ x: xMin, y: 50 }, { x: xMax, y: 50 }],
             borderColor: chartTheme().stdMedian,
             borderWidth: 1.6,
             borderDash: [6, 4],
@@ -1461,7 +1467,9 @@
           borderColor: color,
           backgroundColor: color,
           borderWidth: idx === 0 ? 3 : 2.2,
-          pointRadius: idx === 0 ? 5.5 : 4.5,
+          pointRadius: idx === 0 ? 4 : 3.5,
+          pointBorderColor: 'rgba(255,255,255,0.9)',
+          pointBorderWidth: 1.5,
           pointHoverRadius: 7.5,
           spanGaps: true,
           tension: 0.2,
@@ -1470,7 +1478,12 @@
       });
 
       const xScale = xMode === 'age'
-        ? { type: 'linear', title: { display: true, text: '생후 월령 (개월)', font: { size: 12, weight: '600' }, color: chartTheme().title }, grid: { color: chartTheme().grid }, ticks: { color: chartTheme().tick } }
+        ? {
+          type: 'linear', min: xMin, max: xMax,
+          title: { display: true, text: '개월', font: { size: 11, weight: '600' }, color: chartTheme().title, align: 'end' },
+          grid: { color: chartTheme().grid }, border: { display: false },
+          ticks: { color: chartTheme().tick, stepSize: 6, callback: (v) => (v % 12 === 0 ? `${v / 12}세` : `${v}`) }
+        }
         : {
           type: 'linear',
           title: { display: true, text: '측정 날짜', font: { size: 12, weight: '600' }, color: chartTheme().title },
@@ -1485,16 +1498,17 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          layout: { padding: { top: 22, right: 10 } },
+          layout: { padding: { top: 26, right: 6, left: 0 } },
           interaction: { mode: 'nearest', intersect: false },
           plugins: {
             legend: {
+              display: selectedChildren.length > 1,
               position: 'bottom',
               labels: {
                 color: chartTheme().title,
                 boxWidth: 12,
                 font: { size: 11 },
-                filter: (item) => !item.text.startsWith('표준 ') || item.text.includes('50%')
+                filter: (item) => !item.text.startsWith('표준 ')
               }
             },
             tooltip: {
@@ -1518,8 +1532,9 @@
             y: {
               min: isPctMode ? 0 : undefined,
               max: isPctMode ? 100 : undefined,
-              title: { display: true, text: isPctMode ? `${meta.label} 백분위 (%) · 위로 갈수록 ${meta.high}` : `${meta.label} (${meta.unit})`, font: { size: 12, weight: '600' }, color: chartTheme().title },
-              grid: { color: chartTheme().grid }, ticks: { color: chartTheme().tick }
+              title: { display: false },
+              grid: { color: chartTheme().grid }, border: { display: false },
+              ticks: { color: chartTheme().tick, maxTicksLimit: 6, callback: (v) => (isPctMode ? `${v}%` : `${v}`) }
             }
           }
         }
@@ -1790,52 +1805,61 @@
       afterDatasetsDraw(chart) {
         const { ctx, chartArea } = chart;
         if (!chartArea) return;
+        const th = chartTheme();
+        const boxes = [];
+        const hits = (r) => boxes.some((b) => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y);
+        const inside = (r) => r.x >= chartArea.left && r.x + r.w <= chartArea.right && r.y >= chartArea.top - 22 && r.y + r.h <= chartArea.bottom;
         ctx.save();
+        const multi = chart.data.datasets.filter((d) => !d.isStandardLine).length > 1;
+
+        // 1) 아이 최신 값 라벨 (겹치면 위→아래→왼쪽 순으로 자리 찾고, 없으면 생략)
         chart.data.datasets.forEach((ds, dsIdx) => {
+          if (ds.isStandardLine) return;
           const meta = chart.getDatasetMeta(dsIdx);
-          if (meta.hidden || !meta.data.length) return;
-
-          if (ds.isStandardLine) {
-            const lastPt = meta.data[meta.data.length - 1];
-            if (ds.shortTag && lastPt && !isNaN(lastPt.x) && !isNaN(lastPt.y)) {
-              ctx.font = '600 10px Inter, sans-serif';
-              ctx.fillStyle = ds.isMedian ? chartTheme().tagMedian : chartTheme().tagOther;
-              ctx.textAlign = 'left';
-              ctx.textBaseline = 'middle';
-              const tx = Math.min(lastPt.x + 4, chartArea.right - ctx.measureText(ds.shortTag).width - 2);
-              ctx.fillText(ds.shortTag, tx, lastPt.y);
-            }
-            return;
-          }
-
-          const lastIdx = ds.data.length - 1;
-          if (lastIdx < 0) return;
-          const pt = meta.data[lastIdx];
+          if (meta.hidden || !ds.data.length) return;
+          const pt = meta.data[ds.data.length - 1];
           if (!pt || isNaN(pt.x) || isNaN(pt.y)) return;
-
-          const raw = ds.data[lastIdx];
-          const tag = ds.isPctMode
-            ? `${ds.childShortName} ${raw.y}%`
-            : `${ds.childShortName} ${raw.rawVal}${ds.unitStr}${raw.pct !== null ? ' (' + raw.pct + '%)' : ''}`;
-
-          ctx.font = '700 11px Inter, sans-serif';
-          const textW = ctx.measureText(tag).width;
-          const boxW = textW + 12;
-          const boxH = 19;
-          let bx = pt.x - boxW / 2;
-          bx = Math.max(chartArea.left + 2, Math.min(bx, chartArea.right - boxW - 2));
-          let by = pt.y - boxH - 8;
-          if (by < chartArea.top + 2) by = pt.y + 8;
-
-          ctx.fillStyle = ds.borderColor || '#0d9488';
+          const raw = ds.data[ds.data.length - 1];
+          const val = ds.isPctMode ? `${raw.y}%` : `${raw.rawVal}${ds.unitStr}`;
+          const tag = multi ? `${ds.childShortName} ${val}` : val;
+          ctx.font = '700 12px Inter, sans-serif';
+          const w = ctx.measureText(tag).width + 14;
+          const h = 22;
+          const cx = Math.max(chartArea.left + 2, Math.min(pt.x - w / 2, chartArea.right - w - 2));
+          const cands = [
+            { x: cx, y: pt.y - h - 9, w, h },
+            { x: cx, y: pt.y + 9, w, h },
+            { x: pt.x - w - 10, y: pt.y - h / 2, w, h }
+          ];
+          const spot = cands.find((r) => inside(r) && !hits(r));
+          if (!spot) return;
+          boxes.push(spot);
+          ctx.fillStyle = ds.borderColor;
           ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 6); else ctx.rect(bx, by, boxW, boxH);
+          if (ctx.roundRect) ctx.roundRect(spot.x, spot.y, w, h, 7); else ctx.rect(spot.x, spot.y, w, h);
           ctx.fill();
-
-          ctx.fillStyle = chartTheme().labelText;
+          ctx.fillStyle = th.labelText;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(tag, bx + boxW / 2, by + boxH / 2 + 0.5);
+          ctx.fillText(tag, spot.x + w / 2, spot.y + h / 2 + 0.5);
+        });
+
+        // 2) 표준선 이름(3%·50%·97%)은 오른쪽 끝에, 라벨과 겹치면 생략
+        chart.data.datasets.forEach((ds, dsIdx) => {
+          if (!ds.isStandardLine || !ds.shortTag) return;
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden || !meta.data.length) return;
+          const lastPt = meta.data[meta.data.length - 1];
+          if (!lastPt || isNaN(lastPt.y)) return;
+          ctx.font = '600 10px Inter, sans-serif';
+          const w = ctx.measureText(ds.shortTag).width;
+          const r = { x: chartArea.right - w - 2, y: lastPt.y - 13, w: w + 2, h: 12 };
+          if (r.y < chartArea.top - 20 || hits(r)) return;
+          boxes.push(r);
+          ctx.fillStyle = ds.isMedian ? th.tagMedian : th.tagOther;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(ds.shortTag, chartArea.right - 2, lastPt.y - 2);
         });
         ctx.restore();
       }
