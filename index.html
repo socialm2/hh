@@ -466,7 +466,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 18:44:23</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 18:50:20</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -1707,13 +1707,17 @@
           },
           scales: {
             x: { type: 'linear', min: xMin, max: xMax, grid: { color: th.grid }, border: { display: false },
-              ticks: { color: th.tick, stepSize: step, includeBounds: false, maxRotation: 0, font: { size: 10 }, callback: (v) => `${v}개월` } },
+              title: { display: true, text: '개월', font: { size: 10, weight: '600' }, color: th.title, align: 'end', padding: 0 },
+              ticks: { color: th.tick, stepSize: step, includeBounds: false, maxRotation: 0, font: { size: 10 } } },
             y: { grid: { color: th.grid }, border: { display: false }, ticks: { color: th.tick, maxTicksLimit: 5, font: { size: 10 } } }
           }
         }
       });
     }
 
+    let familyMetric = 'height';
+
+    // 전체: 아이마다 키 | 몸무게 한 줄 (집별로 묶음) / 집: 그 집 아이들 겹쳐보기 한 장
     function renderFamilyCharts(list, isAll) {
       familyCharts.forEach((ch) => ch && ch.destroy());
       familyCharts = [];
@@ -1721,27 +1725,41 @@
       if (typeof Chart === 'undefined' || !list.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       const th = chartTheme();
-      const fams = [...new Set(list.map((c) => c.family))];
-      box.innerHTML = fams.map((f, fi) => {
-        const kids = list.filter((c) => c.family === f);
-        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}</button>`).join('');
-        const card = (m) => `<div class="bg-white rounded-2xl border border-slate-200 p-3">
-            <p class="text-xs font-bold text-slate-500 mb-1">${METRIC_META[m].label} <span class="font-medium text-slate-400">${METRIC_META[m].unit}</span></p>
-            <div class="relative h-[170px] sm:h-[240px]"><canvas data-fam="${fi}" data-metric="${m}"></canvas></div>
-          </div>`;
-        return `<div>
-            <div class="flex items-center gap-3 flex-wrap px-1 mb-2">
-              ${isAll ? `<button type="button" data-action="filter-family" data-family="${esc(f)}" class="family-chip-link text-sm font-extrabold text-slate-900">${esc(f)} &rsaquo;</button>` : ''}
-              ${legend}
+      const mBtn = (m) => `<button type="button" data-fmetric="${m}" class="fmetric-btn px-3 py-1 text-xs font-semibold rounded-md ${m === familyMetric ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}">${METRIC_META[m].label}</button>`;
+      const toggle = `<div class="inline-flex rounded-lg bg-slate-100 p-0.5 shrink-0">${mBtn('height')}${mBtn('weight')}</div>`;
+      if (isAll) {
+        const fams = [...new Set(list.map((c) => c.family))];
+        box.innerHTML = fams.map((f, fi) => `<div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" data-action="filter-family" data-family="${esc(f)}" class="px-1 text-sm font-extrabold text-slate-900">${esc(f)} &rsaquo;</button>
+              ${fi === 0 ? toggle : ''}
             </div>
-            <div class="grid grid-cols-2 gap-2.5">${card('height')}${card('weight')}</div>
-          </div>`;
-      }).join('');
-      box.querySelectorAll('canvas').forEach((cv) => {
-        const kids = list.filter((c) => c.family === fams[Number(cv.dataset.fam)]);
-        familyCharts.push(drawFamilyChart(cv, kids, cv.dataset.metric));
-      });
+            <div class="grid grid-cols-2 gap-2.5">
+            ${list.filter((c) => c.family === f).map((c) => `<div data-action="open-child" data-id="${esc(c.id)}" class="bg-white rounded-2xl border border-slate-200 p-3 cursor-pointer">
+                <div class="flex items-center gap-2 mb-1.5 min-w-0">
+                  ${avatarHtml(c).replace('class="avatar ', 'style="width:26px;height:26px;font-size:12px" class="avatar ')}
+                  <span class="text-sm font-bold text-slate-900 truncate">${esc(c.name)}</span>
+                </div>
+                <div class="relative h-[150px] sm:h-[220px]"><canvas data-kid="${esc(c.id)}"></canvas></div>
+              </div>`).join('')}
+            </div>
+          </div>`).join('');
+        box.querySelectorAll('canvas').forEach((cv) => {
+          const kid = list.find((c) => c.id === cv.dataset.kid);
+          familyCharts.push(drawFamilyChart(cv, [kid], familyMetric));
+        });
+        return;
+      }
+      const legend = list.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}</button>`).join('');
+      box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 flex-wrap min-w-0">${legend}</div>
+            ${toggle}
+          </div>
+          <div class="relative h-[260px] sm:h-[340px]"><canvas></canvas></div>
+        </div>`;
+      familyCharts.push(drawFamilyChart(box.querySelector('canvas'), list, familyMetric));
     }
 
     // 화면 순서: 그래프 → 다가오는 일정 → 아이 카드
@@ -2872,6 +2890,11 @@
       const list = document.getElementById('home-alerts-list');
       list.classList.toggle('hidden');
       document.getElementById('checkup-chevron').classList.toggle('rotate-180', !list.classList.contains('hidden'));
+    });
+
+    document.getElementById('family-charts').addEventListener('click', (e) => {
+      const b = e.target.closest('.fmetric-btn'); if (!b) return;
+      familyMetric = b.dataset.fmetric; renderHome();
     });
 
     document.getElementById('schedule-more').addEventListener('click', () => {
