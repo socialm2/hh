@@ -466,11 +466,11 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 06:56:24</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 08:15:52</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
-        <button id="open-sync-btn" type="button" aria-label="깃헙 자동 저장" class="relative w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
+        <button id="open-sync-btn" type="button" aria-label="자동 저장" class="relative w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" /></svg>
           <span id="sync-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-slate-300"></span>
         </button>
@@ -878,7 +878,7 @@
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">깃헙 자동 저장</h3>
+        <h3 class="text-base font-bold text-slate-900">자동 저장</h3>
         <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
@@ -887,25 +887,10 @@
         <p id="sync-modal-status" class="font-bold text-slate-900"></p>
         <p id="sync-modal-sub" class="text-xs text-slate-500 mt-0.5"></p>
       </div>
-      <p class="text-xs text-slate-500 leading-relaxed">기록을 비밀번호로 암호화해서 깃헙 저장소에 자동 저장해요. 다른 폰에서 열어도 같은 기록이 보여요. 토큰이 없는 폰은 불러오기만 돼요.</p>
-      <form id="sync-form" class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-600">깃헙 토큰 <span class="text-slate-400">저장하려면 필요</span></label>
-        <input id="sync-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        <div class="flex gap-2 justify-end pt-1">
-          <button id="sync-token-clear" type="button" class="px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 rounded-xl">토큰 지우기</button>
-          <button id="sync-now-btn" type="button" class="px-3 py-2 text-sm font-semibold text-teal-700 bg-teal-50 rounded-xl">지금 동기화</button>
-          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl">저장</button>
-        </div>
-      </form>
-      <details class="text-xs text-slate-500">
-        <summary class="font-semibold text-slate-600 cursor-pointer">토큰 만드는 법</summary>
-        <ol class="list-decimal pl-4 mt-2 space-y-1 leading-relaxed">
-          <li>github.com → Settings → Developer settings → Fine-grained tokens → Generate new token</li>
-          <li>Repository access: Only select → <b>hh</b></li>
-          <li>Permissions → Contents: <b>Read and write</b></li>
-          <li>만든 토큰(github_pat_…)을 위 칸에 붙여넣기</li>
-        </ol>
-      </details>
+      <p class="text-xs text-slate-500 leading-relaxed">기록은 가족 비밀번호로 암호화해서 저장돼요. 어느 폰에서 열어도 같은 기록이 보이고, 어느 폰에서 적어도 함께 저장돼요.</p>
+      <div class="flex justify-end">
+        <button id="sync-now-btn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl">지금 동기화</button>
+      </div>
     </div>
   </div>
 
@@ -3169,11 +3154,9 @@
     });
 
 
-    // ================= 깃헙 자동 저장 (암호화) =================
-    const SYNC_REPO = 'socialm2/hh';
-    const SYNC_PATH = 'data/sync.json';
-    const SYNC_TOKEN_KEY = 'family_growth_tracker_gh_token';
-    const SYNC_META_KEY = 'family_growth_tracker_sync_meta';
+    // ================= 자동 저장 (구글 시트 · 앱에서 암호화) =================
+    // 구글 Apps Script 웹앱 주소. 비어 있으면 자동 저장 꺼짐.
+    const SYNC_URL = '';
     var sessionPw = null;
     var syncSnap = null;
     var syncTimer = null;
@@ -3183,7 +3166,6 @@
     var syncState = { status: 'off', at: null, msg: '' };
     var syncReady = true;
 
-    const syncToken = () => { try { return localStorage.getItem(SYNC_TOKEN_KEY) || ''; } catch (e) { return ''; } };
     const syncPw = () => { if (sessionPw) return sessionPw; try { return localStorage.getItem(GATE_PW_KEY); } catch (e) { return null; } };
 
     // 저장할 데이터만 (화면 상태 제외)
@@ -3282,35 +3264,38 @@
       return key;
     }
 
-    async function ghFetch(method, body) {
-      const headers = { Accept: 'application/vnd.github+json' };
-      const tok = syncToken();
-      if (tok) headers.Authorization = `Bearer ${tok}`;
-      if (body) headers['Content-Type'] = 'application/json';
-      return fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${SYNC_PATH}${method === 'GET' ? '?ref=main&t=' + Date.now() : ''}`,
-        { method, headers, cache: 'no-store', body: body ? JSON.stringify(body) : undefined });
+    async function authHash(pw) {
+      const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw + ':growth-note'));
+      return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function gsCall(body) {
+      // text/plain 으로 보내야 브라우저 사전 요청 없이 Apps Script 에 바로 닿음
+      const res = await fetch(SYNC_URL, { method: 'POST', redirect: 'follow', cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error('net ' + res.status);
+      const j = await res.json();
+      if (!j.ok) { const e = new Error(j.error || 'fail'); e.code = j.error; throw e; }
+      return j;
     }
 
     async function readRemote(pw) {
-      const res = await ghFetch('GET');
-      if (res.status === 404) return { sha: null, data: null, salt: null };
-      if (!res.ok) throw new Error('read ' + res.status);
-      const j = await res.json();
-      const file = JSON.parse(new TextDecoder().decode(b64d(j.content)));
+      const r = await gsCall({ op: 'read', auth: await authHash(pw) });
+      if (!r.blob) return { sha: r.version || 0, data: null, salt: null };
+      const file = JSON.parse(r.blob);
       const key = await syncKey(pw, file.salt);
       const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(file.iv) }, key, b64d(file.ct));
-      return { sha: j.sha, data: JSON.parse(new TextDecoder().decode(plain)).data, salt: file.salt };
+      return { sha: r.version || 0, data: JSON.parse(new TextDecoder().decode(plain)).data, salt: file.salt };
     }
 
-    async function writeRemote(pw, data, sha, salt) {
+    async function writeRemote(pw, data, version, salt) {
       const saltB64 = salt || b64e(crypto.getRandomValues(new Uint8Array(16)));
       const key = await syncKey(pw, saltB64);
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key,
         new TextEncoder().encode(JSON.stringify({ savedAt: Date.now(), data }))));
-      const file = JSON.stringify({ format: 1, salt: saltB64, iv: b64e(iv), ct: b64e(ct) });
-      const res = await ghFetch('PUT', { message: '기록 자동 저장', content: b64e(new TextEncoder().encode(file)), branch: 'main', ...(sha ? { sha } : {}) });
-      if (!res.ok) { const e = new Error('write ' + res.status); e.status = res.status; throw e; }
+      const blob = JSON.stringify({ format: 1, salt: saltB64, iv: b64e(iv), ct: b64e(ct) });
+      await gsCall({ op: 'write', auth: await authHash(pw), version: version || 0, blob });
     }
 
     function setSync(status, msg) {
@@ -3320,12 +3305,12 @@
 
     function renderSyncStatus() {
       const dot = document.getElementById('sync-dot');
-      const colors = { off: 'bg-slate-300', busy: 'bg-amber-400', ok: 'bg-emerald-500', read: 'bg-sky-400', err: 'bg-rose-500' };
+      const colors = { off: 'bg-slate-300', busy: 'bg-amber-400', ok: 'bg-emerald-500', err: 'bg-rose-500' };
       dot.className = `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${colors[syncState.status] || colors.off}`;
       const t = syncState.at ? `${String(syncState.at.getHours()).padStart(2, '0')}:${String(syncState.at.getMinutes()).padStart(2, '0')}` : '';
-      const label = { off: '자동 저장 꺼짐', busy: '저장 중…', ok: `저장됨 ${t}`, read: `불러옴 ${t} · 이 폰은 저장 안 됨`, err: '저장 실패' }[syncState.status];
+      const label = { off: '자동 저장 꺼짐', busy: '저장 중…', ok: `저장됨 ${t}`, err: '저장 실패' }[syncState.status];
       document.getElementById('sync-modal-status').textContent = label;
-      document.getElementById('sync-modal-sub').textContent = syncState.msg || (syncToken() ? '토큰 등록됨 · 기록하면 몇 초 뒤 자동 저장' : '토큰이 없어 다른 기기 기록을 불러오기만 해요');
+      document.getElementById('sync-modal-sub').textContent = syncState.msg || (SYNC_URL ? '기록하면 몇 초 뒤 자동 저장돼요' : '저장소가 아직 연결되지 않았어요');
     }
 
     function scheduleSync() {
@@ -3335,7 +3320,7 @@
 
     async function syncNow() {
       const pw = syncPw();
-      if (!pw || !window.crypto || !crypto.subtle || document.body.classList.contains('locked')) return;
+      if (!SYNC_URL || !pw || !window.crypto || !crypto.subtle || document.body.classList.contains('locked')) return;
       if (syncBusy) { syncAgain = true; return; }
       syncBusy = true;
       setSync('busy');
@@ -3352,14 +3337,12 @@
             if (!document.body.classList.contains('locked')) renderView();
           }
           const needPush = !remote.data || canon(merged) !== canon(mergeData(remote.data, remote.data));
-          if (!needPush) { setSync(syncToken() ? 'ok' : 'read'); break; }
-          if (!syncToken()) { setSync('read'); break; }
+          if (!needPush) { setSync('ok'); break; }
           try { await writeRemote(pw, dataPart(state), remote.sha, remote.salt); setSync('ok'); break; }
-          catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
+          catch (e) { if (e.code === 'conflict') continue; throw e; }
         }
       } catch (e) {
-        const st = String(e.message || '');
-        setSync('err', st.includes('401') || st.includes('403') ? '토큰이 맞지 않거나 권한이 없어요' : st.includes('OperationError') || e.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요' : '인터넷 연결을 확인해주세요');
+        setSync('err', e.code === 'auth' ? '비밀번호가 맞지 않아요' : e.code === 'locked' ? '잠시 후 다시 시도해주세요' : e.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요' : '인터넷 연결을 확인해주세요');
       }
       syncBusy = false;
       if (syncAgain) { syncAgain = false; scheduleSync(); }
@@ -3367,21 +3350,8 @@
 
     document.getElementById('open-sync-btn').addEventListener('click', () => {
       closeAllModals();
-      document.getElementById('sync-token').value = syncToken();
       renderSyncStatus();
       openModal('sync-modal');
-    });
-    document.getElementById('sync-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const v = document.getElementById('sync-token').value.trim();
-      try { if (v) localStorage.setItem(SYNC_TOKEN_KEY, v); else localStorage.removeItem(SYNC_TOKEN_KEY); } catch (err) {}
-      renderSyncStatus();
-      syncNow();
-    });
-    document.getElementById('sync-token-clear').addEventListener('click', () => {
-      try { localStorage.removeItem(SYNC_TOKEN_KEY); } catch (err) {}
-      document.getElementById('sync-token').value = '';
-      renderSyncStatus();
     });
     document.getElementById('sync-now-btn').addEventListener('click', () => syncNow());
     let lastVisibleSync = 0;
