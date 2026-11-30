@@ -105,7 +105,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 15:06:32</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 15:14:27</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -253,7 +253,6 @@
 
         <!-- 2) SUMMARY NUMBERS BELOW GRAPH -->
         <div id="detail-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
-        <p id="size-suggest" class="px-1 -mt-1.5 text-[11px] text-slate-400"></p>
 
         <!-- 3) MEASUREMENT HISTORY TABLE -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -482,7 +481,7 @@
           <div><b>키·몸무게 기록</b> — 아이 카드를 누르고 <b>[+ 기록]</b>. 아는 값만 넣어도 돼요. 고칠 땐 아래 <b>기록</b>을 펼쳐 해당 줄을 눌러요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
-          <div><b>발사이즈는 맨발로</b> — 뒤꿈치부터 가장 긴 발가락까지 맨발 길이(mm)를 재서 넣어요. 신발·옷 치수는 앱이 여유를 더해 작은 글씨로 추천해줘요(브랜드마다 다르니 참고만).</div></li>
+          <div><b>발사이즈는 맨발로</b> — 뒤꿈치부터 가장 긴 발가락까지 맨발 길이(mm)를 재서 넣어요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">4</span>
           <div><b>그래프 읽기</b> — 점선은 국가 성장도표 3%·97% 선이에요. <b>백분위 70%</b> = 또래 100명 중 70명보다 크다는 뜻. 그래프 아래 버튼으로 기간을 바꿔요.</div></li>
@@ -1088,15 +1087,14 @@
           const wPct = lw ? calcPercentile('weight', c.gender, c.birthDate, lw.date, lw.value) : null;
           const dueCount = getChildAlerts(c).filter((a) => a.status === 'due' || a.status === 'overdue').length;
           const bDays = getDaysUntilBirthday(c.birthDate);
-          const sug = sizeSuggestion(c);
-          const extra = [lf ? `발 ${lf.value}mm` : '', lhd ? `머리 ${lhd.value}cm` : '', sug ? `추천 ${sug}` : ''].filter(Boolean).join(' · ');
+          const extra = [lf ? `발 ${lf.value}mm` : '', lhd ? `머리 ${lhd.value}cm` : ''].filter(Boolean).join(' · ');
           return `
             <button type="button" data-action="open-child" data-id="${esc(c.id)}"
               class="text-left bg-white rounded-2xl border border-slate-200 hover:border-teal-400 p-4 transition">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-lg font-bold text-slate-900 truncate">${esc(c.name)}</div>
-                  <div class="text-xs text-slate-500">${c.gender === 'M' ? '남아' : '여아'} · ${formatAgeLabel(c.birthDate)}${isAll ? ' · ' + esc(c.family) : ''}</div>
+                  <div class="text-lg font-bold text-slate-900 truncate">${c.gender === 'M' ? '👦' : '👧'} ${esc(c.name)}</div>
+                  <div class="text-xs text-slate-500">${formatAgeLabel(c.birthDate)}${isAll ? ' · ' + esc(c.family) : ''}</div>
                 </div>
                 <div class="flex flex-col items-end gap-1 shrink-0">
                   ${bDays !== null && bDays <= 30 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">🎂 ${bDays === 0 ? '오늘' : 'D-' + bDays}</span>` : ''}
@@ -1150,13 +1148,13 @@
         return;
       }
 
-      document.getElementById('detail-name').textContent = child.name;
+      document.getElementById('detail-name').textContent = `${child.gender === 'M' ? '👦' : '👧'} ${child.name}`;
       document.getElementById('detail-family-badge').textContent = child.family;
       document.getElementById('detail-gender-badge').textContent = child.gender === 'M' ? '남아' : '여아';
       const bDays = getDaysUntilBirthday(child.birthDate);
       document.getElementById('detail-bday-badge').textContent = bDays === 0 ? '🎂 오늘 생일!' : `🎂 생일 D-${bDays}`;
       document.getElementById('detail-meta').textContent =
-        `${child.gender === 'M' ? '남아' : '여아'} · ${formatAgeLabel(child.birthDate)} · 🎂 ${bDays === 0 ? '오늘 생일!' : 'D-' + bDays} · ${child.family}`;
+        `${formatAgeLabel(child.birthDate)} · 🎂 ${bDays === 0 ? '오늘 생일!' : 'D-' + bDays} · ${child.family}`;
 
       const dueAlerts = getChildAlerts(child).filter((a) => a.status === 'due' || a.status === 'overdue').length;
       const badge = document.getElementById('detail-health-badge');
@@ -1233,9 +1231,6 @@
           </button>`;
       }).join('');
 
-      const sug = sizeSuggestion(child);
-      document.getElementById('size-suggest').textContent = sug ? `추천 ${sug} · 브랜드마다 달라요` : '';
-
       renderHistoryTable(child);
     }
 
@@ -1273,31 +1268,6 @@
       if (span <= 24) return 3;
       if (span <= 72) return 6;
       return 12;
-    }
-
-    // 옷·신발 사이즈 제안 (참고용)
-    // 옷: 국내 숫자 치수는 대략 '치수-10 ~ 치수+2cm' 키에 맞음, 호수는 흔한 표기(100=5호, 110=7호, 120=9호…)로 환산 — 브랜드마다 다름
-    // 신발: 맨발 길이 + 여유 5~10mm (엄지 끝에 손가락 하나쯤), 5mm 단위로 올림
-    function sizeSuggestion(child) {
-      const lh = getLatestMetric(child, 'height');
-      const lf = getLatestMetric(child, 'foot');
-      const parts = [];
-      if (lh) {
-        const sizes = [];
-        for (let sz = 70; sz <= 170; sz += 10) if (lh.value >= sz - 10 && lh.value <= sz + 2) sizes.push(sz);
-        if (sizes.length) {
-          const ho = (sz) => (sz >= 90 ? `${(sz - 90) / 5 + 3}호` : '');
-          const lo = sizes[0]; const hi = sizes[sizes.length - 1];
-          const hoTxt = [ho(lo), ho(hi)].filter(Boolean);
-          parts.push(`옷 ${lo === hi ? lo : lo + '~' + hi}${hoTxt.length ? ` (${[...new Set(hoTxt)].join('~')})` : ''}`);
-        }
-      }
-      if (lf) {
-        const up5 = (v) => Math.ceil(v / 5) * 5;
-        const a = up5(lf.value + 5); const b = up5(lf.value + 10);
-        parts.push(`신발 ${a === b ? a : a + '~' + b}mm`);
-      }
-      return parts.join(' · ');
     }
 
     function buildStandardDatasets(metric, gender, fromMonth, toMonth) {
