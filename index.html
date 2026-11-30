@@ -104,8 +104,8 @@
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p class="text-xs text-slate-500 hidden sm:block">가족 공간별 관리 · 2017 성장도표 백분위 · 생일 &amp; 검진·접종 알림</p>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">업데이트 26.11.30 14:58:03</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -241,6 +241,11 @@
           <div class="relative h-72 sm:h-[22rem]">
             <canvas id="growth-chart"></canvas>
           </div>
+          <div id="range-bar" class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+            <button type="button" data-range="6m" class="range-btn py-1.5 text-xs font-semibold rounded-lg">6개월</button>
+            <button type="button" data-range="1y" class="range-btn py-1.5 text-xs font-semibold rounded-lg">1년</button>
+            <button type="button" data-range="all" class="range-btn py-1.5 text-xs font-semibold rounded-lg">전체</button>
+          </div>
           <!-- 예전 버전 호환용 (화면에는 안 보임) -->
           <div class="hidden">
             <div id="graph-spotlight"></div><p id="chart-caption"></p>
@@ -255,10 +260,11 @@
 
         <!-- 3) MEASUREMENT HISTORY TABLE -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-base font-bold text-slate-900">기록</h3>
-            <span id="history-count" class="text-xs text-slate-500">총 0건</span>
-          </div>
+          <button id="history-toggle" type="button" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between">
+            <span class="text-sm font-bold text-slate-900">기록 <span id="history-count" class="ml-1 text-xs font-medium text-slate-400">0건</span></span>
+            <svg id="history-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
+          </button>
+          <div id="history-body" class="hidden border-t border-slate-100">
           <div id="history-cards" class="sm:hidden divide-y divide-slate-100"></div>
           <div class="hidden sm:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -276,6 +282,7 @@
               </thead>
               <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
             </table>
+          </div>
           </div>
         </div>
       </div>
@@ -587,7 +594,8 @@
       chartMode: 'value',
       xAxisMode: 'age',
       showStandard: true,
-      overlayChildIds: []
+      overlayChildIds: [],
+      chartRange: 'all'
     };
 
     // 처음 열었을 때(또는 초기화 시) 들어가는 기본 데이터
@@ -1174,6 +1182,7 @@
       state.showStandard = true;
       document.querySelectorAll('.metric-btn').forEach((btn) => seg(btn, btn.dataset.metric === state.activeMetric));
       document.querySelectorAll('.chart-mode-btn').forEach((btn) => seg(btn, btn.dataset.chartMode === state.chartMode));
+      document.querySelectorAll('.range-btn').forEach((btn) => seg(btn, btn.dataset.range === (state.chartRange || 'all')));
 
       // 함께 보기: 다른 아이 이름을 누르면 그래프에 겹쳐짐
       const others = state.children.filter((c) => c.id !== child.id)
@@ -1301,12 +1310,24 @@
         .sort((a, b) => a.x - b.x));
 
       const datasets = [];
-      const ages = childPoints.flat().map((p) => p.ageM);
+      // 기간: 6개월 / 1년 / 전체 (주식 차트처럼 지금 나이 기준으로 거슬러 봄)
+      const range = state.chartRange || 'all';
       const nowAge = calcAgeMonths(primaryChild.birthDate);
-      const minAge = ages.length ? Math.min(...ages) : Math.max(0, nowAge - 12);
-      const maxAge = ages.length ? Math.max(...ages) : nowAge;
-      const xMin = Math.max(0, Math.floor((minAge - 4) / 6) * 6);
-      const xMax = Math.ceil((maxAge + 5) / 6) * 6;
+      let xMin; let xMax; let step;
+      if (range === '6m' || range === '1y') {
+        const span = range === '6m' ? 6 : 12;
+        step = range === '6m' ? 1 : 2;
+        xMax = Math.ceil((nowAge + 0.5) / step) * step;
+        xMin = Math.max(0, xMax - span - step);
+      } else {
+        const ages = childPoints.flat().map((p) => p.ageM);
+        const minAge = ages.length ? Math.min(...ages) : Math.max(0, nowAge - 12);
+        const maxAge = Math.max(nowAge, ...(ages.length ? ages : [0]));
+        xMin = Math.max(0, Math.floor((minAge - 3) / 6) * 6);
+        xMax = Math.ceil((maxAge + 3) / 6) * 6;
+        step = xMax - xMin > 36 ? 12 : 6;
+      }
+      childPoints.forEach((pts, i) => { childPoints[i] = pts.filter((pt) => pt.ageM >= xMin && pt.ageM <= xMax); });
 
       if (xMode === 'age') {
         if (!isPctMode && state.showStandard && metric !== 'foot') {
@@ -1346,7 +1367,7 @@
           type: 'linear', min: xMin, max: xMax,
           title: { display: true, text: '개월', font: { size: 11, weight: '600' }, color: chartTheme().title, align: 'end' },
           grid: { color: chartTheme().grid }, border: { display: false },
-          ticks: { color: chartTheme().tick, stepSize: 6, callback: (v) => (v % 12 === 0 ? `${v / 12}세` : `${v}`) }
+          ticks: { color: chartTheme().tick, stepSize: step, autoSkip: true, maxTicksLimit: 8, callback: (v) => `${v}` }
         }
         : {
           type: 'linear',
@@ -1424,7 +1445,7 @@
 
     function renderHistoryTable(child) {
       const sorted = [...child.records].sort((a, b) => b.date.localeCompare(a.date));
-      document.getElementById('history-count').textContent = `총 ${sorted.length}건`;
+      document.getElementById('history-count').textContent = `${sorted.length}건`;
       const tbody = document.getElementById('history-tbody');
 
       const cardsEl = document.getElementById('history-cards');
@@ -1937,6 +1958,20 @@
       const btn = e.target.closest('.metric-btn');
       if (!btn) return;
       state.activeMetric = btn.dataset.metric;
+      saveState();
+      renderDetail();
+    });
+
+    document.getElementById('history-toggle').addEventListener('click', () => {
+      const body = document.getElementById('history-body');
+      body.classList.toggle('hidden');
+      document.getElementById('history-chevron').classList.toggle('rotate-180', !body.classList.contains('hidden'));
+    });
+
+    document.getElementById('range-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.range-btn');
+      if (!btn) return;
+      state.chartRange = btn.dataset.range;
       saveState();
       renderDetail();
     });
