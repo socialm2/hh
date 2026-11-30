@@ -15,6 +15,319 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style id="offline-fallback">
+/* Local fallback: only applies if the pinned Tailwind script is unavailable. */
+.fallback-ui *,.fallback-ui *::before,.fallback-ui *::after{box-sizing:border-box;border-color:#e2e8f0}
+.fallback-ui body{margin:0}.fallback-ui h1,.fallback-ui h2,.fallback-ui h3,.fallback-ui p{margin:0}.fallback-ui button,.fallback-ui input,.fallback-ui select,.fallback-ui textarea{font:inherit;color:inherit}.fallback-ui button{cursor:pointer;border:0;background:transparent}.fallback-ui input,.fallback-ui select{max-width:100%;border:1px solid #e2e8f0}
+.fallback-ui .hidden{display:none}
+.fallback-ui .-ml-2{margin-left:-0.5rem}
+.fallback-ui .-mx-3{margin-left:-0.75rem;margin-right:-0.75rem}
+.fallback-ui .backdrop-blur{backdrop-filter:blur(8px)}
+.fallback-ui .backdrop-blur-sm{backdrop-filter:blur(4px)}
+.fallback-ui .bg-amber-100{background-color:#fef3c7}
+.fallback-ui .bg-amber-50{background-color:#fffbeb}
+.fallback-ui .bg-amber-50\/40{background-color:rgba(255,251,235,0.4)}
+.fallback-ui .bg-amber-500{background-color:#f59e0b}
+.fallback-ui .bg-emerald-50{background-color:#ecfdf5}
+.fallback-ui .bg-gradient-to-b{background-image:linear-gradient(to bottom,var(--fb-from,#0d9488),var(--fb-to,#115e59))}
+.fallback-ui .bg-indigo-100{background-color:#e0e7ff}
+.fallback-ui .bg-indigo-50{background-color:#eef2ff}
+.fallback-ui .bg-purple-100{background-color:#f3e8ff}
+.fallback-ui .bg-purple-50{background-color:#faf5ff}
+.fallback-ui .bg-rose-100{background-color:#ffe4e6}
+.fallback-ui .bg-rose-50{background-color:#fff1f2}
+.fallback-ui .bg-rose-50\/30{background-color:rgba(255,241,242,0.3)}
+.fallback-ui .bg-rose-500{background-color:#f43f5e}
+.fallback-ui .bg-rose-600{background-color:#e11d48}
+.fallback-ui .bg-rose-700{background-color:#be123c}
+.fallback-ui .bg-sky-100{background-color:#e0f2fe}
+.fallback-ui .bg-sky-50{background-color:#f0f9ff}
+.fallback-ui .bg-slate-100{background-color:#f1f5f9}
+.fallback-ui .bg-slate-200{background-color:#e2e8f0}
+.fallback-ui .bg-slate-50{background-color:#f8fafc}
+.fallback-ui .bg-slate-50\/50{background-color:rgba(248,250,252,0.5)}
+.fallback-ui .bg-slate-50\/80{background-color:rgba(248,250,252,0.8)}
+.fallback-ui .bg-slate-900{background-color:#0f172a}
+.fallback-ui .bg-slate-900\/50{background-color:rgba(15,23,42,0.5)}
+.fallback-ui .bg-teal-100{background-color:#ccfbf1}
+.fallback-ui .bg-teal-50{background-color:#f0fdfa}
+.fallback-ui .bg-teal-600{background-color:#0d9488}
+.fallback-ui .bg-teal-700{background-color:#0f766e}
+.fallback-ui .bg-white{background-color:#ffffff}
+.fallback-ui .bg-white\/20{background-color:rgba(255,255,255,0.2)}
+.fallback-ui .bg-white\/95{background-color:rgba(255,255,255,0.95)}
+.fallback-ui .block{display:block}
+.fallback-ui .border{border-width:1px;border-style:solid}
+.fallback-ui .border-2{border-width:2px;border-style:solid}
+.fallback-ui .border-amber-200{border-color:#fde68a}
+.fallback-ui .border-amber-300{border-color:#fcd34d}
+.fallback-ui .border-b{border-bottom-width:1px;border-bottom-style:solid}
+.fallback-ui .border-collapse{border-collapse:collapse}
+.fallback-ui .border-dashed{border-style:dashed}
+.fallback-ui .border-emerald-200{border-color:#a7f3d0}
+.fallback-ui .border-indigo-200{border-color:#c7d2fe}
+.fallback-ui .border-rose-200{border-color:#fecdd3}
+.fallback-ui .border-rose-300{border-color:#fda4af}
+.fallback-ui .border-rose-600{border-color:#e11d48}
+.fallback-ui .border-sky-200{border-color:#bae6fd}
+.fallback-ui .border-slate-100{border-color:#f1f5f9}
+.fallback-ui .border-slate-200{border-color:#e2e8f0}
+.fallback-ui .border-t{border-top-width:1px;border-top-style:solid}
+.fallback-ui .border-teal-200{border-color:#99f6e4}
+.fallback-ui .border-teal-300{border-color:#5eead4}
+.fallback-ui .border-teal-400{border-color:#2dd4bf}
+.fallback-ui .border-teal-500{border-color:#14b8a6}
+.fallback-ui .border-teal-600{border-color:#0d9488}
+.fallback-ui .border-transparent{border-color:transparent}
+.fallback-ui .bottom-5{bottom:1.25rem}
+.fallback-ui .cursor-pointer{cursor:pointer}
+.fallback-ui .disabled\:opacity-60:disabled{opacity:.6}
+.fallback-ui .divide-slate-100{border-color:#f1f5f9}
+.fallback-ui .divide-y > :not([hidden]) ~ :not([hidden]){border-top:1px solid #e2e8f0}
+.fallback-ui .fixed{position:fixed}
+.fallback-ui .flex{display:flex}
+.fallback-ui .flex-1{flex:1 1 0%}
+.fallback-ui .flex-col{flex-direction:column}
+.fallback-ui .flex-wrap{flex-wrap:wrap}
+.fallback-ui .focus\:outline-none:focus-visible{outline:0}
+.fallback-ui .focus\:ring-2:focus-visible{box-shadow:0 0 0 2px #14b8a6}
+.fallback-ui .focus\:ring-teal-500:focus-visible{outline-color:#14b8a6}
+.fallback-ui .font-bold{font-weight:700}
+.fallback-ui .font-medium{font-weight:500}
+.fallback-ui .font-normal{font-weight:400}
+.fallback-ui .font-semibold{font-weight:600}
+.fallback-ui .from-teal-600{--fb-from:#0d9488}
+.fallback-ui .gap-1{gap:0.25rem}
+.fallback-ui .gap-1\.5{gap:0.375rem}
+.fallback-ui .gap-2{gap:0.5rem}
+.fallback-ui .gap-2\.5{gap:0.625rem}
+.fallback-ui .gap-3{gap:0.75rem}
+.fallback-ui .gap-4{gap:1.0rem}
+.fallback-ui .grid{display:grid}
+.fallback-ui .grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.fallback-ui .grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fallback-ui .grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fallback-ui .grid-cols-\[1fr_auto\]{grid-template-columns:1fr auto}
+.fallback-ui .h-10{height:2.5rem}
+.fallback-ui .h-14{height:3.5rem}
+.fallback-ui .h-4{height:1.0rem}
+.fallback-ui .h-5{height:1.25rem}
+.fallback-ui .h-6{height:1.5rem}
+.fallback-ui .h-7{height:1.75rem}
+.fallback-ui .h-72{height:18.0rem}
+.fallback-ui .h-9{height:2.25rem}
+.fallback-ui .hover\:bg-rose-50:hover{background-color:#fff1f2}
+.fallback-ui .hover\:bg-rose-700:hover{background-color:#be123c}
+.fallback-ui .hover\:bg-slate-100:hover{background-color:#f1f5f9}
+.fallback-ui .hover\:bg-slate-50:hover{background-color:#f8fafc}
+.fallback-ui .hover\:bg-slate-50\/80:hover{background-color:rgba(248,250,252,0.8)}
+.fallback-ui .hover\:bg-teal-700:hover{background-color:#0f766e}
+.fallback-ui .hover\:border-teal-300:hover{border-color:#5eead4}
+.fallback-ui .hover\:border-teal-400:hover{border-color:#2dd4bf}
+.fallback-ui .hover\:text-rose-700:hover{color:#be123c}
+.fallback-ui .hover\:text-slate-600:hover{color:#475569}
+.fallback-ui .hover\:text-slate-800:hover{color:#1e293b}
+.fallback-ui .inline-block{display:inline-block}
+.fallback-ui .inline-flex{display:inline-flex}
+.fallback-ui .inset-0{inset:0}
+.fallback-ui .invisible{visibility:hidden}
+.fallback-ui .items-center{align-items:center}
+.fallback-ui .items-end{align-items:flex-end}
+.fallback-ui .items-start{align-items:flex-start}
+.fallback-ui .justify-between{justify-content:space-between}
+.fallback-ui .justify-center{justify-content:center}
+.fallback-ui .justify-end{justify-content:flex-end}
+.fallback-ui .leading-relaxed{line-height:1.625}
+.fallback-ui .leading-tight{line-height:1.25}
+.fallback-ui .left-4{left:1.0rem}
+.fallback-ui .line-through{text-decoration:line-through}
+.fallback-ui .list-none{list-style:none}
+.fallback-ui .max-w-6xl{max-width:72rem}
+.fallback-ui .max-w-sm{max-width:24rem}
+.fallback-ui .max-w-xs{max-width:20rem}
+.fallback-ui .mb-1{margin-bottom:0.25rem}
+.fallback-ui .mb-3{margin-bottom:0.75rem}
+.fallback-ui .min-h-screen{min-height:100vh}
+.fallback-ui .min-w-0{min-width:0.0rem}
+.fallback-ui .min-w-\[3\.25rem\]{min-width:3.25rem}
+.fallback-ui .ml-0\.5{margin-left:0.125rem}
+.fallback-ui .ml-1{margin-left:0.25rem}
+.fallback-ui .ml-1\.5{margin-left:0.375rem}
+.fallback-ui .ml-auto{margin-left:auto}
+.fallback-ui .mr-3{margin-right:0.75rem}
+.fallback-ui .mr-auto{margin-right:auto}
+.fallback-ui .mt-0\.5{margin-top:0.125rem}
+.fallback-ui .mt-1{margin-top:0.25rem}
+.fallback-ui .mt-1\.5{margin-top:0.375rem}
+.fallback-ui .mt-2{margin-top:0.5rem}
+.fallback-ui .mt-3{margin-top:0.75rem}
+.fallback-ui .mx-auto{margin-left:auto;margin-right:auto}
+.fallback-ui .overflow-x-auto{overflow-x:auto}
+.fallback-ui .overflow-y-auto{overflow-y:auto}
+.fallback-ui .p-0\.5{padding:0.125rem}
+.fallback-ui .p-1{padding:0.25rem}
+.fallback-ui .p-10{padding:2.5rem}
+.fallback-ui .p-3{padding:0.75rem}
+.fallback-ui .p-3\.5{padding:0.875rem}
+.fallback-ui .p-4{padding:1.0rem}
+.fallback-ui .p-5{padding:1.25rem}
+.fallback-ui .p-6{padding:1.5rem}
+.fallback-ui .pb-3{padding-bottom:0.75rem}
+.fallback-ui .pb-5{padding-bottom:1.25rem}
+.fallback-ui .pl-2\.5{padding-left:0.625rem}
+.fallback-ui .pr-3\.5{padding-right:0.875rem}
+.fallback-ui .pt-1{padding-top:0.25rem}
+.fallback-ui .pt-2{padding-top:0.5rem}
+.fallback-ui .pt-5{padding-top:1.25rem}
+.fallback-ui .px-0\.5{padding-left:0.125rem;padding-right:0.125rem}
+.fallback-ui .px-1{padding-left:0.25rem;padding-right:0.25rem}
+.fallback-ui .px-1\.5{padding-left:0.375rem;padding-right:0.375rem}
+.fallback-ui .px-2{padding-left:0.5rem;padding-right:0.5rem}
+.fallback-ui .px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.fallback-ui .px-3{padding-left:0.75rem;padding-right:0.75rem}
+.fallback-ui .px-4{padding-left:1.0rem;padding-right:1.0rem}
+.fallback-ui .px-5{padding-left:1.25rem;padding-right:1.25rem}
+.fallback-ui .py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}
+.fallback-ui .py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.fallback-ui .py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.fallback-ui .py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.fallback-ui .py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}
+.fallback-ui .py-3{padding-top:0.75rem;padding-bottom:0.75rem}
+.fallback-ui .py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}
+.fallback-ui .py-4{padding-top:1.0rem;padding-bottom:1.0rem}
+.fallback-ui .py-8{padding-top:2.0rem;padding-bottom:2.0rem}
+.fallback-ui .relative{position:relative}
+.fallback-ui .right-4{right:1.0rem}
+.fallback-ui .rotate-180{transform:rotate(180deg)}
+.fallback-ui .rounded{border-radius:.25rem}
+.fallback-ui .rounded-2xl{border-radius:1rem}
+.fallback-ui .rounded-3xl{border-radius:1.5rem}
+.fallback-ui .rounded-full{border-radius:9999px}
+.fallback-ui .rounded-lg{border-radius:.5rem}
+.fallback-ui .rounded-md{border-radius:.375rem}
+.fallback-ui .rounded-t-3xl{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}
+.fallback-ui .rounded-xl{border-radius:.75rem}
+.fallback-ui .select-none{user-select:none}
+.fallback-ui .shadow-2xl{box-shadow:0 20px 40px #0003}
+.fallback-ui .shadow-lg{box-shadow:0 10px 15px #0002}
+.fallback-ui .shadow-sm{box-shadow:0 1px 2px #0001}
+.fallback-ui .shadow-xl{box-shadow:0 14px 25px #0002}
+.fallback-ui .shrink-0{flex-shrink:0}
+.fallback-ui .space-y-1\.5 > :not([hidden]) ~ :not([hidden]){margin-top:0.375rem}
+.fallback-ui .space-y-2 > :not([hidden]) ~ :not([hidden]){margin-top:0.5rem}
+.fallback-ui .space-y-2\.5 > :not([hidden]) ~ :not([hidden]){margin-top:0.625rem}
+.fallback-ui .space-y-3 > :not([hidden]) ~ :not([hidden]){margin-top:0.75rem}
+.fallback-ui .space-y-3\.5 > :not([hidden]) ~ :not([hidden]){margin-top:0.875rem}
+.fallback-ui .space-y-4 > :not([hidden]) ~ :not([hidden]){margin-top:1.0rem}
+.fallback-ui .sticky{position:sticky}
+.fallback-ui .text-2xl{font-size:1.5rem;line-height:1.45}
+.fallback-ui .text-\[10px\]{font-size:10px;line-height:1.45}
+.fallback-ui .text-\[11px\]{font-size:11px;line-height:1.45}
+.fallback-ui .text-\[12px\]{font-size:12px;line-height:1.45}
+.fallback-ui .text-amber-700{color:#b45309}
+.fallback-ui .text-amber-800{color:#92400e}
+.fallback-ui .text-amber-900{color:#78350f}
+.fallback-ui .text-amber-950{color:#451a03}
+.fallback-ui .text-base{font-size:1rem;line-height:1.45}
+.fallback-ui .text-center{text-align:center}
+.fallback-ui .text-emerald-700{color:#047857}
+.fallback-ui .text-indigo-600{color:#4f46e5}
+.fallback-ui .text-indigo-700{color:#4338ca}
+.fallback-ui .text-indigo-800{color:#3730a3}
+.fallback-ui .text-left{text-align:left}
+.fallback-ui .text-lg{font-size:1.125rem;line-height:1.45}
+.fallback-ui .text-purple-700{color:#7e22ce}
+.fallback-ui .text-purple-800{color:#6b21a8}
+.fallback-ui .text-right{text-align:right}
+.fallback-ui .text-rose-500{color:#f43f5e}
+.fallback-ui .text-rose-600{color:#e11d48}
+.fallback-ui .text-rose-700{color:#be123c}
+.fallback-ui .text-rose-800{color:#9f1239}
+.fallback-ui .text-rose-950{color:#4c0519}
+.fallback-ui .text-sky-700{color:#0369a1}
+.fallback-ui .text-slate-300{color:#cbd5e1}
+.fallback-ui .text-slate-400{color:#94a3b8}
+.fallback-ui .text-slate-500{color:#64748b}
+.fallback-ui .text-slate-600{color:#475569}
+.fallback-ui .text-slate-700{color:#334155}
+.fallback-ui .text-slate-800{color:#1e293b}
+.fallback-ui .text-slate-900{color:#0f172a}
+.fallback-ui .text-sm{font-size:.875rem;line-height:1.45}
+.fallback-ui .text-teal-50{color:#f0fdfa}
+.fallback-ui .text-teal-600{color:#0d9488}
+.fallback-ui .text-teal-700{color:#0f766e}
+.fallback-ui .text-teal-800{color:#115e59}
+.fallback-ui .text-teal-900{color:#134e4a}
+.fallback-ui .text-white{color:#ffffff}
+.fallback-ui .text-xl{font-size:1.25rem;line-height:1.45}
+.fallback-ui .text-xs{font-size:.75rem;line-height:1.45}
+.fallback-ui .to-teal-800{--fb-to:#115e59}
+.fallback-ui .top-0{top:0.0rem}
+.fallback-ui .tracking-widest{letter-spacing:.1em}
+.fallback-ui .transition{transition:all .15s}
+.fallback-ui .transition-transform{transition:transform .15s}
+.fallback-ui .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fallback-ui .underline{text-decoration:underline}
+.fallback-ui .w-10{width:2.5rem}
+.fallback-ui .w-14{width:3.5rem}
+.fallback-ui .w-4{width:1.0rem}
+.fallback-ui .w-5{width:1.25rem}
+.fallback-ui .w-6{width:1.5rem}
+.fallback-ui .w-7{width:1.75rem}
+.fallback-ui .w-9{width:2.25rem}
+.fallback-ui .w-full{width:100%}
+.fallback-ui .whitespace-nowrap{white-space:nowrap}
+.fallback-ui .whitespace-pre-line{white-space:pre-line}
+.fallback-ui .z-30{z-index:30}
+.fallback-ui .z-50{z-index:50}
+.fallback-ui .z-\[60\]{z-index:60}
+.fallback-ui .z-\[70\]{z-index:70}
+.fallback-ui .hidden{display:none}
+.fallback-ui .overflow-hidden{overflow:hidden}
+@media(min-width:640px){
+.fallback-ui .sm\:col-span-2{grid-column:span 2 / span 2}
+.fallback-ui .sm\:gap-2{gap:0.5rem}
+.fallback-ui .sm\:gap-3{gap:0.75rem}
+.fallback-ui .sm\:gap-6{gap:1.5rem}
+.fallback-ui .sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fallback-ui .sm\:h-10{height:2.5rem}
+.fallback-ui .sm\:h-16{height:4.0rem}
+.fallback-ui .sm\:h-\[22rem\]{height:22rem}
+.fallback-ui .sm\:inline{display:inline}
+.fallback-ui .sm\:items-center{align-items:center}
+.fallback-ui .sm\:left-auto{left:auto}
+.fallback-ui .sm\:max-w-md{max-width:28rem}
+.fallback-ui .sm\:mx-0{margin-left:0.0rem;margin-right:0.0rem}
+.fallback-ui .sm\:p-4{padding:1.0rem}
+.fallback-ui .sm\:p-5{padding:1.25rem}
+.fallback-ui .sm\:px-0{padding-left:0.0rem;padding-right:0.0rem}
+.fallback-ui .sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}
+.fallback-ui .sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}
+.fallback-ui .sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}
+.fallback-ui .sm\:right-5{right:1.25rem}
+.fallback-ui .sm\:rounded-2xl{border-radius:1rem}
+.fallback-ui .sm\:space-y-6 > :not([hidden]) ~ :not([hidden]){margin-top:1.5rem}
+.fallback-ui .sm\:text-base{font-size:1rem;line-height:1.45}
+.fallback-ui .sm\:text-left{text-align:left}
+.fallback-ui .sm\:text-lg{font-size:1.125rem;line-height:1.45}
+.fallback-ui .sm\:text-sm{font-size:.875rem;line-height:1.45}
+.fallback-ui .sm\:w-10{width:2.5rem}
+.fallback-ui .sm\:hidden{display:none}
+}
+@media(min-width:1024px){
+.fallback-ui .lg\:col-span-2{grid-column:span 2 / span 2}
+.fallback-ui .lg\:col-span-3{grid-column:span 3 / span 3}
+.fallback-ui .lg\:gap-4{gap:1.0rem}
+.fallback-ui .lg\:grid{display:grid}
+.fallback-ui .lg\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fallback-ui .lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fallback-ui .lg\:h-\[26rem\]{height:26rem}
+.fallback-ui .lg\:items-start{align-items:flex-start}
+.fallback-ui .lg\:space-y-0 > :not([hidden]) ~ :not([hidden]){margin-top:0.0rem}
+}
+#detail-sub-growth.hidden,#detail-sub-health.hidden,#fallback-chart.hidden,#growth-chart.hidden,.fallback-ui #gate.hidden,.fallback-ui [id$="-modal"].hidden{display:none!important}
+
+  </style>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
@@ -116,7 +429,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 16:11:18</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 17:00:33</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -133,6 +446,8 @@
   </header>
 
   <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <p id="dependency-notice" role="status" class="hidden text-xs text-amber-800 border border-amber-200 bg-amber-50 rounded-xl p-3 mb-3"></p>
+    <p class="text-[11px] text-slate-500 mb-3">이 기기에 기록돼요 · 다른 기기의 기록과 자동 동기화되지 않습니다.</p>
     <!-- HOME VIEW: Family Switcher -> Children Grid -> Alerts BELOW -->
     <section id="view-home" class="space-y-4 sm:space-y-6">
       <!-- 사용법 안내 배너 -->
@@ -236,25 +551,28 @@
       <div id="detail-sub-growth" class="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-3 lg:gap-4 lg:items-start">
         <!-- 그래프 카드 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 space-y-3 lg:col-span-2">
-          <div id="metric-tab-bar" class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
+          <div id="metric-tab-bar" class="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl">
             <button type="button" data-metric="height" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">키</button>
             <button type="button" data-metric="weight" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">몸무게</button>
             <button type="button" data-metric="foot" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">발</button>
+            <button type="button" data-metric="head" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">머리둘레</button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <div id="overlay-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0"></div>
             <div id="chart-mode-bar" class="inline-flex rounded-lg bg-slate-100 p-0.5 shrink-0">
-              <button type="button" data-chart-mode="value" class="chart-mode-btn px-2.5 py-1 text-xs font-semibold rounded-md">값</button>
-              <button type="button" data-chart-mode="percentile" class="chart-mode-btn px-2.5 py-1 text-xs font-semibold rounded-md">%</button>
+              <button type="button" data-chart-mode="value" class="chart-mode-btn px-2.5 py-1 text-xs font-semibold rounded-md">측정값</button>
+              <button type="button" data-chart-mode="percentile" class="chart-mode-btn px-2.5 py-1 text-xs font-semibold rounded-md">백분위</button>
             </div>
           </div>
+          <div id="graph-spotlight" class="rounded-xl bg-teal-50 border border-teal-200 p-3" aria-live="polite"></div>
           <div class="relative h-72 sm:h-[22rem] lg:h-[26rem]">
-            <canvas id="growth-chart"></canvas>
+            <canvas id="growth-chart" aria-label="성장 그래프" role="img"></canvas>
+            <div id="fallback-chart" class="hidden" role="img" aria-label="오프라인 성장 그래프"></div>
           </div>
+          <p id="chart-caption" class="text-[11px] leading-relaxed text-slate-500" aria-live="polite"></p>
           <div id="range-bar" class="flex gap-1 p-1 bg-slate-100 rounded-xl"></div>
           <!-- 예전 버전 호환용 (화면에는 안 보임) -->
           <div class="hidden">
-            <div id="graph-spotlight"></div><p id="chart-caption"></p>
             <select id="xaxis-mode-select"><option value="age">age</option><option value="date">date</option></select>
             <input id="show-standard-toggle" type="checkbox" checked />
             <button id="select-siblings-btn" type="button"></button><button id="select-all-overlay-btn" type="button"></button><button id="clear-overlay-btn" type="button"></button>
@@ -263,7 +581,7 @@
 
         <div class="space-y-4">
         <!-- 2) SUMMARY NUMBERS BELOW GRAPH -->
-        <div id="detail-summary-cards" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+        <div id="detail-summary-cards" class="grid grid-cols-2 gap-2 sm:gap-3"></div>
 
         <!-- 3) MEASUREMENT HISTORY TABLE -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -271,7 +589,7 @@
             <span class="text-sm font-bold text-slate-900">기록 <span id="history-count" class="ml-1 text-xs font-medium text-slate-400">0건</span></span>
             <svg id="history-chevron" class="w-4 h-4 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
           </button>
-          <div id="history-body" class="hidden border-t border-slate-100">
+          <div id="history-body" class="border-t border-slate-100">
           <div id="history-cards" class="divide-y divide-slate-100"></div>
           <div class="hidden">
             <table class="w-full text-left border-collapse">
@@ -282,6 +600,7 @@
                   <th class="py-3 px-4 font-semibold">키 (cm)</th>
                   <th class="py-3 px-4 font-semibold">몸무게 (kg)</th>
                   <th class="py-3 px-4 font-semibold">발사이즈 (mm)</th>
+                  <th class="py-3 px-4 font-semibold">머리둘레 (cm)</th>
                   
                   <th class="py-3 px-4 font-semibold">메모</th>
                   <th class="py-3 px-4 font-semibold text-right">관리</th>
@@ -308,7 +627,12 @@
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
           <div>
             <h3 class="text-base font-bold text-slate-900">어린이 국가예방접종 일정표</h3>
-            <p class="text-xs text-slate-500 mt-0.5">질병관리청 표준예방접종일정표 기준 · 완료한 접종은 체크해 두세요.</p>
+            <p class="text-xs text-slate-500 mt-0.5">권장 시기 참고용 · 접종별 실제 날짜와 제품을 기록하세요.</p>
+            <p class="text-xs text-slate-500 mt-2 leading-relaxed">아래 권장 시기는 지원 마감일이 아닙니다. 접종 가능 여부·지연 접종·제품 및 건강상태별 간격은 <a href="https://nip.kdca.go.kr/" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-semibold underline">예방접종도우미</a> 또는 의료기관에서 확인하세요.</p>
+            <div id="vaccine-summary" class="mt-3 p-3 rounded-xl bg-slate-50 text-xs text-slate-600" aria-live="polite"></div>
+            <label class="block mt-2 text-xs text-slate-500">접종 목록 보기
+              <select id="vaccine-filter" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white text-sm"><option value="all">전체 접종</option><option value="pending">아직 확인하지 않은 접종</option><option value="recorded">기록 완료 / 기존 체크</option></select>
+            </label>
           </div>
           <div id="vaccine-list" class="space-y-2.5"></div>
         </div>
@@ -351,8 +675,8 @@
             <label class="block text-xs font-semibold text-slate-600 mb-1">발사이즈 (맨발, mm)</label>
             <input id="m-foot" type="number" step="1" min="60" max="300" placeholder="예: 155" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
-          <div class="hidden">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">머리둘레 (cm)</label>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">머리둘레 (cm) <span class="text-slate-400">선택 · 표준도표 0~72개월</span></label>
             <input id="m-head" type="number" step="0.1" min="25" max="65" placeholder="예: 48.5" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
@@ -368,6 +692,33 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: 개별 예방접종 기록 -->
+  <div id="vaccine-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md sheet-max overflow-y-auto border border-slate-200 shadow-xl p-5 space-y-3">
+      <div class="flex items-center justify-between"><h3 id="vaccine-modal-title" class="text-lg font-bold text-slate-900">예방접종 기록</h3><button type="button" class="close-modal-btn text-slate-500" aria-label="닫기">✕</button></div>
+      <p id="vaccine-modal-help" class="text-xs text-slate-500 leading-relaxed"></p>
+      <form id="vaccine-form" class="space-y-3">
+        <input id="vaccine-id" type="hidden">
+        <label class="block text-xs font-semibold text-slate-600">실제 접종일<input id="vaccine-date" type="date" required class="mt-1 w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></label>
+        <label class="block text-xs font-semibold text-slate-600">백신 제품 / 종류 (선택)<input id="vaccine-product" list="vaccine-products" maxlength="60" placeholder="접종내역의 제품명" class="mt-1 w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></label>
+        <datalist id="vaccine-products"><option value="하브릭스"><option value="보령A형간염백신"><option value="박타"><option value="로타릭스"><option value="로타텍"><option value="일본뇌염 불활성화백신"><option value="일본뇌염 생백신"></datalist>
+        <label class="block text-xs font-semibold text-slate-600">다음 예약일 (의료기관 안내, 선택)<input id="vaccine-next" type="date" class="mt-1 w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></label>
+        <label class="block text-xs font-semibold text-slate-600">메모 (선택)<input id="vaccine-note" maxlength="100" class="mt-1 w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></label>
+        <div class="flex items-center justify-between gap-2 flex-wrap"><button type="button" id="vaccine-remove" class="hidden text-xs font-bold text-rose-600 py-2">기록 삭제</button><button type="button" class="close-modal-btn text-xs text-slate-500 px-3 py-2">취소</button><button type="submit" class="bg-teal-600 text-white rounded-xl px-4 py-2.5 text-sm font-semibold">접종 기록 저장</button></div>
+      </form>
+    </div>
+  </div>
+  <!-- Modal: 동일 날짜 기록 처리 -->
+  <div id="duplicate-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md sheet-max overflow-y-auto border border-slate-200 shadow-xl p-5 space-y-3">
+      <h3 class="text-lg font-bold text-slate-900">같은 날짜의 기록이 있어요</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">별도 기록으로 남기거나 기존 기록의 빈 항목만 채울 수 있어요. 값이 다른 항목이나 메모는 자동으로 덮어쓰지 않습니다.</p>
+      <select id="duplicate-target" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" aria-label="병합할 기존 기록"></select>
+      <p id="duplicate-hint" class="text-xs text-slate-500" aria-live="polite"></p>
+      <div class="flex flex-wrap justify-end gap-2"><button type="button" id="duplicate-cancel" class="px-3 py-2 text-sm text-slate-600">돌아가기</button><button type="button" id="duplicate-separate" class="px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold">별도 저장</button><button type="button" id="duplicate-merge" class="px-3 py-2 rounded-xl bg-teal-600 text-white text-sm font-semibold">빈 값 병합</button></div>
     </div>
   </div>
 
@@ -583,6 +934,68 @@
       { id: 'vac_hpv', title: 'HPV 1·2차 (6개월 간격)', period: '만 12세 · 여아, 남아는 2014년생부터', minM: 144, maxM: 161, hpv: true }
     ];
 
+    // 묶음 접종을 개별 항목으로 표시하되 기존 체크의 의미(일자·실제 각 접종 여부 미확인)를 보존.
+    const VACCINE_PARTS = {
+      vac_2m: [['dtap1','DTaP 1차'],['ipv1','폴리오 1차'],['hib1','Hib 1차'],['pcv1','폐렴구균 1차'],['rota1','로타바이러스 1차']],
+      vac_4m: [['dtap2','DTaP 2차'],['ipv2','폴리오 2차'],['hib2','Hib 2차'],['pcv2','폐렴구균 2차'],['rota2','로타바이러스 2차']],
+      vac_6m: [['hepb3','B형간염 3차'],['dtap3','DTaP 3차'],['hib3','Hib 3차'],['pcv3','폐렴구균 3차'],['rota3','로타바이러스 3차 (로타텍 등에 해당하는 경우)',true]],
+      vac_12m: [['mmr1','MMR 1차'],['vzv1','수두'],['hib4','Hib 추가'],['pcv4','폐렴구균 추가']],
+      vac_je12: [['je_inact1','일본뇌염 불활성화 1차',true],['je_inact2','일본뇌염 불활성화 2차',true],['je_live1','일본뇌염 생백신 1차',true]],
+      vac_je3: [['je_inact3','일본뇌염 불활성화 3차',true],['je_live2','일본뇌염 생백신 2차',true]],
+      vac_4y: [['dtap5','DTaP 5차'],['ipv4','폴리오 4차'],['mmr2','MMR 2차']],
+      vac_hpv: [['hpv1','HPV 1차',true],['hpv2','HPV 2차 (해당 접종 일정에 따라)',true]]
+    };
+    const VACCINE_SOURCE = '질병관리청 2026 국가예방접종 지침 (2026-10-02 수정) / 예방접종도우미';
+    function vaccinePartItems() {
+      return NATIONAL_VACCINES.flatMap(v => VACCINE_PARTS[v.id]
+        ? VACCINE_PARTS[v.id].map(([id,title,conditional]) => ({...v, id:'dose_'+id, title, legacyId:v.id, conditional:!!conditional}))
+        : [{...v, conditional:['vac_je4','vac_12y'].includes(v.id)}]);
+    }
+    function isVaccineRecordId(id) {
+      return vaccinePartItems().some(v=>v.id===id) || /^flu_\d{4}(?:_2)?$/.test(id);
+    }
+    function normalizeVaccineRecords(value, birthDate) {
+      const out = {};
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+      for (const [id, item] of Object.entries(value)) {
+        if (!isVaccineRecordId(id) || !item || typeof item!=='object') continue;
+        const date=String(item.date||'');
+        if (!isValidDateStr(date) || date<birthDate || date>localDateStr()) continue;
+        const next=String(item.nextDate||'');
+        out[id]={date,product:String(item.product||'').slice(0,60),note:String(item.note||'').slice(0,100),
+          nextDate:isValidDateStr(next)&&next>=date?next:''};
+      }
+      return out;
+    }
+    function vaccineRecord(child,id) {
+      return child.vaccinationRecords && child.vaccinationRecords[id] || null;
+    }
+    // 기존 적기 범위는 참고용. A형간염 2차는 최초 실제 접종일 및 제품별 권장 간격 기준.
+    function vaccineReferenceWindow(child,item) {
+      if (item.id !== 'vac_hepa2') return null;
+      const first=vaccineRecord(child,'vac_hepa1');
+      if (!first) return null;
+      const product=String(first.product||'').replace(/\s+/g,'').toLowerCase();
+      const durations={'박타':18,'vaqta':18,'하브릭스':12,'havrix':12,'보령a형간염백신':12};
+      const max=Object.hasOwn(durations,product)?durations[product]:null;
+      if (max===null) return null;
+      return {start:addMonths(first.date,6),end:addMonths(first.date,max)};
+    }
+    function vaccineLegacyStatus(child,item) {
+      const completed=child.completedHealth||[];
+      if (item.legacyId && completed.includes(item.legacyId)) return 'legacy-group';
+      if (completed.includes(item.id)) return 'legacy';
+      return null;
+    }
+    function vaccinePeriodText(child,item) {
+      if (item.id==='vac_hepa2') {
+        const ref=vaccineReferenceWindow(child,item);
+        return ref?'1차 접종일·제품 기준 권장 시기(참고)': '1차 접종일과 제품을 기록하거나 의료기관에 다음 접종 시기를 확인하세요.';
+      }
+      if (item.conditional) return item.period+' · 제품·접종력에 따라 해당 여부를 확인하세요.';
+      return item.period;
+    }
+
     // 예전 버전 체크 항목 → 새 항목으로 옮기기
     const LEGACY_HEALTH_MAP = {
       vac_hepa: ['vac_hepa1', 'vac_hepa2', 'vac_je12'],
@@ -681,6 +1094,7 @@
         gender: raw.gender === 'F' ? 'F' : 'M',
         birthDate,
         completedHealth: [...migrated].filter((h) => validIds.has(h) || h.startsWith('flu_')),
+        vaccinationRecords: normalizeVaccineRecords(raw.vaccinationRecords, birthDate),
         records
       };
     }
@@ -862,10 +1276,13 @@
       return { rank, total: pool.length, isPeer: peers.length >= 2 };
     }
 
+    function recordsNewestFirst(child) {
+      return child.records.map((record,index)=>({record,index}))
+        .sort((a,b)=>b.record.date.localeCompare(a.record.date)||b.index-a.index).map(x=>x.record);
+    }
     function getLatestMetric(child, metric) {
-      const sorted = [...child.records]
-        .filter((r) => r[metric] !== null && r[metric] !== undefined && r[metric] !== '')
-        .sort((a, b) => b.date.localeCompare(a.date));
+      const sorted = recordsNewestFirst(child)
+        .filter((r) => r[metric] !== null && r[metric] !== undefined && r[metric] !== '');
       if (sorted.length === 0) return null;
       const prev = sorted.length > 1 ? Number(sorted[1][metric]) : null;
       return { value: Number(sorted[0][metric]), date: sorted[0].date, prev };
@@ -879,25 +1296,41 @@
     }
 
     function getVaccineItems(child) {
-      const items = NATIONAL_VACCINES.filter((v) => {
+      const items = vaccinePartItems().filter((v) => {
         if (!v.hpv) return true;
-        return child.gender === 'F' || Number(child.birthDate.slice(0, 4)) >= 2014;
+        return !!vaccineRecord(child,v.id) || (child.completedHealth||[]).includes(v.legacyId||v.id) || child.gender === 'F' || Number(child.birthDate.slice(0, 4)) >= 2014;
       });
       const fs = fluSeason();
       const m = calcFullMonths(child.birthDate);
-      if (m >= 6 && m < 168) {
-        items.push({
-          id: fs.id, title: `인플루엔자 (${fs.label})`, flu: true,
-          period: '생후 6개월 이상 매년 · 만 9세 미만 첫 해는 4주 간격 2회 · 무료 대상 연령은 절기별 질병관리청 공지 확인'
-        });
-      }
-      return items;
+      const seasons = new Set([...(m >= 6 && m < 168 ? [fs.id] : []), ...Object.keys(child.vaccinationRecords || {}).filter(id=>/^flu_\d{4}/.test(id)).map(id=>id.replace(/_2$/,'')), ...(child.completedHealth||[]).filter(id=>/^flu_\d{4}$/.test(id))]);
+      [...seasons].sort().reverse().forEach(id=>{
+        const y=Number(id.slice(4)), current=id===fs.id;
+        items.push({id, title:`인플루엔자 ${y}-${y+1}절기 1회`,flu:true,fluCurrent:current,
+          period:'매 절기 접종력·지원 대상과 의료기관 안내를 확인하세요.'});
+        items.push({id:id+'_2',title:`인플루엔자 ${y}-${y+1}절기 추가 접종 (해당 시)`,flu:true,conditional:true,fluCurrent:current,
+          period:'이전 접종력과 연령에 따라 추가 접종 필요 여부를 확인하세요.'});
+      });
+      return items.map(i=>({...i,vaccine:true}));
     }
 
     function getHealthItemStatus(child, item) {
+      if (item.vaccine) {
+        if (vaccineRecord(child,item.id)) return 'done';
+        const legacy=vaccineLegacyStatus(child,item);
+        if (legacy) return legacy;
+        if (item.conditional) return 'verify';
+        if (item.flu) return item.fluCurrent && fluSeason().inSeason ? 'due' : 'verify';
+        if (item.id==='vac_hepa2') {
+          const win=vaccineReferenceWindow(child,item);
+          if (!win) return 'verify';
+          const today=getTodayDate();
+          if (today>win.end) return 'overdue';
+          if (today>=win.start) return 'due';
+          return (win.start-today)/86400000<=30 ? 'upcoming':'future';
+        }
+      }
       const done = Array.isArray(child.completedHealth) && child.completedHealth.includes(item.id);
       if (done) return 'done';
-      if (item.flu) return fluSeason().inSeason ? 'due' : 'future';
       let age; let min; let max; let soon;
       if (item.minD !== undefined) {
         age = calcAgeDays(child.birthDate); min = item.minD; max = item.maxD; soon = 14;
@@ -919,6 +1352,10 @@
         .filter((x) => {
           if (x.status === 'due' || x.status === 'upcoming') return true;
           if (x.status === 'overdue') {
+            if (x.item.vaccine && x.item.id==='vac_hepa2') {
+              const win=vaccineReferenceWindow(child,x.item);
+              return !!win && (getTodayDate()-win.end)/86400000<=92;
+            }
             const endM = x.item.maxM !== undefined ? x.item.maxM : x.item.maxD / 30.4375;
             return ageM - endM <= 3;
           }
@@ -931,7 +1368,10 @@
       due: { text: '지금 시기', cls: 'bg-amber-100 text-amber-800 border-amber-300' },
       upcoming: { text: '곧 예정', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
       overdue: { text: '기간 지남', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
-      future: { text: '예정', cls: 'bg-slate-100 text-slate-500 border-slate-200' }
+      future: { text: '예정', cls: 'bg-slate-100 text-slate-500 border-slate-200' },
+      verify: {text:'대상 확인',cls:'bg-slate-100 text-slate-600 border-slate-200'},
+      legacy: {text:'기존 체크 · 날짜 미상',cls:'bg-indigo-50 text-indigo-700 border-indigo-200'},
+      'legacy-group': {text:'묶음 체크 · 확인 필요',cls:'bg-indigo-50 text-indigo-700 border-indigo-200'}
     };
 
     // 생년월일 기준 N개월 되는 날 (말일 보정: 1/31 + 1개월 → 2/28·29)
@@ -948,6 +1388,10 @@
 
     // 검진·접종 가능 기간을 실제 날짜로 ("생후 N~M개월" = N개월 되는 날 ~ M+1개월 되기 전날)
     function itemWindow(child, item) {
+      if (item.vaccine) {
+        if (item.flu || item.conditional) return null;
+        if (item.id==='vac_hepa2') return vaccineReferenceWindow(child,item);
+      }
       if (item.flu) return null;
       let start; let end;
       if (item.minD !== undefined) {
@@ -963,7 +1407,7 @@
     // 지금 받을 수 있는데 마감이 30일 이내인 검진·접종 (체크 안 한 것만)
     function getUrgentItems(child) {
       const today = getTodayDate();
-      return [...NATIONAL_CHECKUPS, ...getVaccineItems(child)]
+      return NATIONAL_CHECKUPS
         .map((item) => ({ item, status: getHealthItemStatus(child, item), win: itemWindow(child, item) }))
         .filter((x) => x.win && x.status === 'due')
         .map((x) => ({ ...x, daysLeft: Math.round((x.win.end - today) / 86400000) }))
@@ -972,6 +1416,10 @@
     }
 
     function itemDateRange(child, item) {
+      if (item.vaccine) {
+        const win=itemWindow(child,item);
+        return win ? `${fmtDate(win.start)} ~ ${fmtDate(win.end)} (권장 참고)` : null;
+      }
       if (item.flu) return null;
       let start; let end;
       if (item.minD !== undefined) {
@@ -1059,6 +1507,8 @@
             <span class="text-slate-300 shrink-0">&rsaquo;</span>
           </button>` : '';
 
+      const appointments=healthPool.flatMap(c=>getVaccineItems(c).map(item=>({child:c,item,record:vaccineRecord(c,item.id)})).filter(x=>x.record&&x.record.nextDate&&x.record.nextDate>=localDateStr()&&((parseDate(x.record.nextDate)-getTodayDate())/86400000)<=45)).sort((a,b)=>a.record.nextDate.localeCompare(b.record.nextDate));
+      const appointmentHtml=appointments.length?`<div class="rounded-xl border border-teal-200 bg-teal-50 p-3 space-y-2"><p class="text-xs font-bold text-teal-700">의료기관 안내로 기록한 다음 예약</p>${appointments.slice(0,5).map(x=>`<button class="block text-left w-full text-xs text-slate-700 py-1" data-action="open-child-health" data-id="${esc(x.child.id)}">${esc(x.record.nextDate)} · ${esc(x.child.name)} · ${esc(x.item.title)} 이후 예약 ›</button>`).join('')}</div>`:'';
       const healthBox = document.getElementById('home-alerts-box');
       const healthListEl = document.getElementById('home-alerts-list');
       document.getElementById('checkup-alert-title').textContent = isAll
@@ -1066,20 +1516,20 @@
         : '검진·접종';
       document.getElementById('checkup-alert-sub').textContent = '기간이 막 지났거나, 지금 시기이거나, 곧 다가오는 일정입니다.';
 
-      if (healthAlerts.length === 0 && !fluHtml) {
+      if (healthAlerts.length === 0 && !fluHtml && !appointmentHtml) {
         healthBox.classList.add('hidden');
       } else {
         healthBox.classList.remove('hidden');
-        document.getElementById('checkup-count').textContent = `${healthAlerts.length + (fluKids.length ? 1 : 0)}건`;
+        document.getElementById('checkup-count').textContent = `${healthAlerts.length + (fluKids.length ? 1 : 0) + appointments.length}건`;
         const MAX = 8;
-        healthListEl.innerHTML = healthAlerts.slice(0, MAX).map(({ child, item, status }) => `
+        healthListEl.innerHTML = appointmentHtml + healthAlerts.slice(0, MAX).map(({ child, item, status }) => `
           <button type="button" data-action="open-child-health" data-id="${esc(child.id)}"
             class="w-full text-left flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-slate-50">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-bold text-slate-900">${esc(child.name)}</span>
                 <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${esc(child.family)}</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_BADGE[status].cls}">${STATUS_BADGE[status].text}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_BADGE[status].cls}">${item.vaccine && status==='overdue' ? '권장 시기 지남 · 확인' : STATUS_BADGE[status].text}</span>
               </div>
               <p class="text-xs text-slate-700 font-medium mt-1 truncate">${esc(item.title)}</p>
               <p class="text-[11px] text-slate-500 mt-0.5">📅 ${itemDateRange(child, item) || esc(item.period)}</p>
@@ -1124,6 +1574,7 @@
           <div class="stat-box rounded-xl px-3 py-2">
             <div class="flex items-center justify-between text-[11px] text-slate-500"><span>${label}</span>${pct !== null ? `<span class="font-bold text-teal-700">${pctLabel(pct)}</span>` : ''}</div>
             <div class="text-lg font-bold text-slate-900 leading-tight">${l ? l.value : '–'}<span class="ml-0.5 text-xs font-medium text-slate-400">${l ? unit : ''}</span></div>
+            <div class="text-[10px] text-slate-500 mt-1">${l ? esc(l.date) : '기록 없음'}</div>
           </div>`;
         grid.innerHTML = list.map((c) => {
           const lh = getLatestMetric(c, 'height');
@@ -1134,7 +1585,7 @@
           const wPct = lw ? calcPercentile('weight', c.gender, c.birthDate, lw.date, lw.value) : null;
           const dueCount = getChildAlerts(c).filter((a) => a.status === 'due' || a.status === 'overdue').length;
           const bDays = getDaysUntilBirthday(c.birthDate);
-          const extra = lf ? `발 ${lf.value}mm` : '';
+          const extra = [lf ? `발 ${lf.value}mm · ${lf.date}` : '', lhd ? `머리둘레 ${lhd.value}cm · ${lhd.date}` : ''].filter(Boolean).join(' / ');
           return `
             <button type="button" data-action="open-child" data-id="${esc(c.id)}"
               class="text-left ${c.gender === 'M' ? 'card-boy' : 'card-girl'} rounded-2xl border p-4 transition">
@@ -1168,7 +1619,7 @@
       rows.sort((a, b) => a.daysLeft - b.daysLeft);
       if (!rows.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
       box.classList.remove('hidden');
-      box.innerHTML = `<div class="flex items-center gap-1.5 text-sm font-bold text-rose-700">⏰ 마감 임박 검진·접종 <span class="text-xs font-semibold">(30일 이내)</span></div>` +
+      box.innerHTML = `<div class="flex items-center gap-1.5 text-sm font-bold text-rose-700">⏰ 검진 마감 임박 <span class="text-xs font-semibold">(30일 이내)</span></div>` +
         rows.map((r) => `
           <button type="button" data-action="open-child-health" data-id="${esc(r.c.id)}" class="w-full text-left flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-white">
             <span class="shrink-0 min-w-[3.25rem] text-center px-2 py-1 rounded-lg text-xs font-bold ${r.daysLeft <= 7 ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-700'}">${r.daysLeft === 0 ? '오늘' : 'D-' + r.daysLeft}</span>
@@ -1196,11 +1647,12 @@
       const diff = latest.prev !== null ? Math.round((latest.value - latest.prev) * 10) / 10 : null;
       const diffStr = diff !== null ? `<span class="ml-1.5 text-xs font-semibold ${diff >= 0 ? 'text-teal-700' : 'text-rose-600'}">(${diff >= 0 ? '+' : ''}${diff}${meta.unit})</span>` : '';
 
-      const meaningText = m === 'foot' ? '발사이즈는 표준도표가 없어요.' : '성장도표 범위 밖 나이예요.';
+      const meaningText = m === 'foot' ? '발사이즈는 표준도표가 없어요.' : m==='head' ? '머리둘레 표준도표는 0~72개월에 제공됩니다.' : '성장도표 범위 밖 나이예요.';
 
       box.innerHTML = `
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="text-sm sm:text-base font-bold text-slate-900">최근 ${meta.label} ${latest.value}${meta.unit}${diffStr}</span>
+          <span class="text-[11px] text-slate-500">${esc(latest.date)}</span>
           ${pct !== null ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-600 text-white">백분위 ${pctLabel(pct)}</span>` : ''}
         </div>
         ${pct === null ? `<div class="text-xs text-teal-900">${meaningText}</div>` : ''}
@@ -1246,12 +1698,14 @@
 
       state.xAxisMode = 'age';
       state.showStandard = true;
-      if (!['height', 'weight', 'foot'].includes(state.activeMetric)) state.activeMetric = 'height';
+      if (!['height', 'weight', 'foot', 'head'].includes(state.activeMetric)) state.activeMetric = 'height';
       if (state.activeMetric === 'foot') state.chartMode = 'value';
-      document.getElementById('chart-mode-bar').classList.toggle('invisible', state.activeMetric === 'foot');
+      document.getElementById('chart-mode-bar').classList.toggle('hidden', state.activeMetric === 'foot');
       document.querySelectorAll('.metric-btn').forEach((btn) => seg(btn, btn.dataset.metric === state.activeMetric));
       document.querySelectorAll('.chart-mode-btn').forEach((btn) => seg(btn, btn.dataset.chartMode === state.chartMode));
-      const ropts = rangeOptions(child);
+      const graphChildren = [child, ...state.overlayChildIds.map(id=>state.children.find(c=>c.id===id)).filter(Boolean)];
+      const oldest = graphChildren.reduce((earliest,c)=>c.birthDate<earliest.birthDate?c:earliest, child);
+      const ropts = rangeOptions(oldest);
       if (!ropts.some((o) => o.key === state.chartRange)) state.chartRange = 'all';
       document.getElementById('range-bar').innerHTML = ropts.map((o) =>
         `<button type="button" data-range="${o.key}" class="range-btn flex-1 py-1.5 text-xs font-semibold rounded-lg">${o.label}</button>`).join('');
@@ -1272,10 +1726,11 @@
             ${selected ? `style="background:${color}"` : ''}>${esc(o.name)}</button>`;
       }).join('');
 
+      renderGraphSpotlight(child);
       renderChart(child);
 
       const cardsEl = document.getElementById('detail-summary-cards');
-      cardsEl.innerHTML = ['height', 'weight', 'foot'].map((m) => {
+      cardsEl.innerHTML = ['height', 'weight', 'foot', 'head'].map((m) => {
         const meta = METRIC_META[m];
         const latest = getLatestMetric(child, m);
         const pct = latest && m !== 'foot' ? calcPercentile(m, child.gender, child.birthDate, latest.date, latest.value) : null;
@@ -1283,11 +1738,8 @@
         let foot = '';
         if (latest) {
           const diff = latest.prev !== null ? Math.round((latest.value - latest.prev) * 10) / 10 : null;
-          foot = `${Number(latest.date.slice(5, 7))}/${Number(latest.date.slice(8, 10))}${diff !== null ? ` · ${diff >= 0 ? '+' : ''}${diff}` : ''}`;
-        } else if (m !== 'foot') {
-          const lms = getLms(m, child.gender, calcFullMonths(child.birthDate));
-          if (lms) foot = `또래 ${Math.round(lms[1] * 10) / 10}${meta.unit}`;
-        }
+          foot = `${latest.date}${diff !== null ? ` · ${diff >= 0 ? '+' : ''}${diff}${meta.unit}` : ''}`;
+        } else { foot='기록 없음'; }
         return `
           <button type="button" data-action="pick-metric" data-metric="${m}"
             class="text-left bg-white rounded-2xl border ${active ? 'border-teal-500' : 'border-slate-200'} p-3">
@@ -1296,7 +1748,7 @@
               ${pct !== null ? `<span class="text-[11px] font-bold text-teal-700">${pctLabel(pct)}</span>` : ''}
             </div>
             <div class="mt-0.5 text-2xl font-bold text-slate-900">${latest ? latest.value : '–'}<span class="ml-0.5 text-sm font-medium text-slate-400">${latest ? meta.unit : ''}</span></div>
-            ${pct !== null ? `<div class="mt-2 h-1.5 bg-slate-100 rounded-full overflow-hidden"><div class="h-full bg-teal-500 rounded-full" style="width:${pct}%"></div></div>` : '<div class="mt-2 h-1.5"></div>'}
+            ${pct !== null ? '<div class="mt-1 text-[10px] text-slate-500">성별·월령 기준 백분위</div>' : ''}
             <div class="mt-1.5 text-[11px] text-slate-400">${foot || '&nbsp;'}</div>
           </button>`;
       }).join('');
@@ -1378,8 +1830,8 @@
 
     function renderChart(primaryChild) {
       const ctx = document.getElementById('growth-chart');
-      if (!ctx || typeof Chart === 'undefined') return;
-      if (chartInstance) chartInstance.destroy();
+      if (!ctx) return;
+      if (chartInstance) { chartInstance.destroy(); chartInstance=null; }
 
       const metric = state.activeMetric;
       const meta = METRIC_META[metric];
@@ -1409,23 +1861,33 @@
       const datasets = [];
       // 기간: 6개월 / 1년 / 전체 (주식 차트처럼 지금 나이 기준으로 거슬러 봄)
       const range = state.chartRange || 'all';
-      const nowAge = calcAgeMonths(primaryChild.birthDate);
+      const nowAge = selectedChildren.reduce((m,c)=>Math.max(m,calcAgeMonths(c.birthDate)),childPoints.reduce((m,pts)=>pts.reduce((n,p)=>Math.max(n,p.ageM),m),0));
       // 축 범위는 고른 기간에 딱 맞춤: 끝 = 지금 나이, 시작 = 지금 나이 - 기간 (전체는 출생)
       const xMax = Math.round((nowAge + 0.3) * 10) / 10;
       let xMin = range === 'all' ? 0 : Math.max(0, Math.round((nowAge - Number(range)) * 10) / 10);
-      const step = niceStep(xMax - xMin, (ctx.parentElement && ctx.parentElement.clientWidth ? ctx.parentElement.clientWidth : 320) - 40);
+      // 다른 아이도 같은 월령 축에 표시. 전체 기간은 선택된 아이 중 가장 넓은 범위를 사용.
+      let rangeExpanded = false;
       // 드물게 재는 항목(발 등)은 기간 안에 점이 2개 미만이면 최근 2개가 보이도록 시작점을 넓힘
       const own = childPoints[0];
       if (own.length >= 2 && own.filter((pt) => pt.ageM >= xMin).length < 2) {
-        xMin = Math.max(0, Math.floor(own[own.length - 2].ageM - 0.5));
+        const expanded = Math.max(0, Math.floor(own[own.length - 2].ageM - 0.5));
+        if (expanded < xMin) {xMin=expanded;rangeExpanded=true;}
       }
+      const step = niceStep(xMax - xMin, (ctx.parentElement && ctx.parentElement.clientWidth ? ctx.parentElement.clientWidth : 320) - 40);
       childPoints.forEach((pts, i) => { childPoints[i] = pts.filter((pt) => pt.ageM >= xMin && pt.ageM <= xMax); });
 
       if (xMode === 'age') {
         if (!isPctMode && state.showStandard && metric !== 'foot') {
-          datasets.push(...buildStandardDatasets(metric, primaryChild.gender, xMin, xMax));
+          const genders = [...new Set(selectedChildren.map(c=>c.gender))];
+          genders.forEach(g=>{
+            const label = g==='M'?'남아':'여아';
+            const color = g==='M'?'#92a9bf':'#c39ca8';
+            datasets.push(...buildStandardDatasets(metric,g,xMin,xMax).map(ds=>({...ds,
+              label:`표준 ${label} ${ds.shortTag}`,shortTag:`${label} ${ds.shortTag}`,
+              borderColor:genders.length>1?color:ds.borderColor,borderDash:g==='M'?[6,3]:[2,3]})));
+          });
         } else if (isPctMode) {
-          [3, 97].forEach((pv) => datasets.push({
+          [3, 50, 97].forEach((pv) => datasets.push({
             label: `표준 ${pv}%`, shortTag: `${pv}%`, isStandardLine: true,
             data: [{ x: xMin, y: pv }, { x: xMax, y: pv }],
             borderColor: chartTheme().stdOther, borderWidth: 1.1, borderDash: [3, 3], pointRadius: 0, fill: false, order: 10
@@ -1436,7 +1898,7 @@
       selectedChildren.forEach((c, idx) => {
         const color = chartTheme().palette[idx % chartTheme().palette.length];
         datasets.push({
-          label: c.name,
+          label: c.name + (metric!=='foot' ? (c.gender==='M'?' (남아)':' (여아)') : ''),
           childShortName: c.name,
           unitStr: meta.unit,
           isPctMode,
@@ -1468,7 +1930,11 @@
           ticks: { color: chartTheme().tick, maxTicksLimit: 7, callback: (v) => localDateStr(new Date(v)).slice(0, 7) }
         };
 
-      chartInstance = new Chart(ctx, {
+      let offlineChart=typeof Chart==='undefined';
+      ctx.classList.toggle('hidden', offlineChart);
+      document.getElementById('fallback-chart').classList.toggle('hidden', !offlineChart);
+      if (offlineChart) renderFallbackChart(datasets,xMin,xMax,isPctMode,meta.unit);
+      else try { chartInstance = new Chart(ctx, {
         type: 'line',
         data: { datasets },
         plugins: [inlineLabelPlugin],
@@ -1518,7 +1984,11 @@
             }
           }
         }
-      });
+      }); } catch (error) {
+        offlineChart=true; chartInstance=null;
+        ctx.classList.add('hidden'); document.getElementById('fallback-chart').classList.remove('hidden');
+        renderFallbackChart(datasets,xMin,xMax,isPctMode,meta.unit);
+      }
 
       const caption = document.getElementById('chart-caption');
       const mixedGender = selectedChildren.some((c) => c.gender !== primaryChild.gender);
@@ -1527,16 +1997,41 @@
           ? '발사이즈는 표준 도표가 없어 수치 보기 모드를 이용해 주세요.'
           : '발사이즈는 표준 도표가 없어 친척 아이들과의 성장 추이를 비교합니다.';
       } else if (isPctMode) {
-        caption.textContent = `위로 갈수록(100%에 가까울수록) 또래보다 ${meta.high === '무거움' ? '무겁고' : '크고'}, 가운데 점선(50%)이 또래 중앙값입니다. 백분위는 각 아이 성별 기준으로 계산합니다.`;
+        caption.textContent = '백분위는 각 아이의 성별·측정 당시 월령 기준입니다. 50백분위는 중앙값이며 높은 값이 더 건강함을 뜻하지 않습니다.';
       } else if (xMode === 'age') {
-        caption.textContent = `실선: 아이 성장 · 점선: ${primaryChild.gender === 'M' ? '남아' : '여아'} 2017 성장도표(3%·15%·50%·85%·97%)${mixedGender ? ' — 다른 성별 아이도 같은 표준선 위에 그려지니 백분위 보기로 비교하세요' : ''} · 0~35개월 WHO, 36개월~ 국내 기준`;
+        caption.textContent = `실선: 아이별 측정값 · 점선: 2017 성장도표 3·97백분위 (${mixedGender?'남아 청회색/긴 점선 · 여아 분홍회색/짧은 점선':primaryChild.gender === 'M' ? '남아' : '여아'}). 동일 월령 비교이며 백분위는 각 아이 성별 기준입니다.`;
       } else {
-        caption.textContent = '측정 날짜 기준 비교입니다. 누락된 항목은 건너뛰고 선으로 연결됩니다.';
+        caption.textContent = '측정 날짜 기준 비교입니다. 기록 사이에는 실제 측정값이 없을 수 있습니다.';
       }
+      if (metric==='head') caption.textContent += ' · 머리둘레 표준도표는 0~72개월 범위입니다.';
+      if (selectedChildren.length>1) caption.textContent += ` · 선택된 아이 기준 월령 축 (현재 표시 ${Math.round(xMin)}~${Math.round(xMax)}개월)`;
+      if (rangeExpanded) caption.textContent += ' · 최근 두 기록을 보여 주기 위해 시작 월령을 확장했어요.';
+      if (childPoints.every(p=>p.length===0)) caption.textContent += ' · 이 범위에 표시할 기록이 없습니다.';
+      if (offlineChart) caption.textContent += ' · 간단 그래프 모드 (외부 그래프 파일 연결 안 됨).';
+    }
+
+    function renderFallbackChart(datasets,xMin,xMax,isPctMode,unit) {
+      const flat=datasets.flatMap(ds=>ds.data||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=xMin&&p.x<=xMax);
+      const vals=flat.map(p=>p.y);
+      let yMin=isPctMode?0:Math.min(...vals),yMax=isPctMode?100:Math.max(...vals);
+      if (!Number.isFinite(yMin)||!Number.isFinite(yMax)){yMin=0;yMax=1;}
+      if (yMax<=yMin){yMin=Math.max(0,yMin-1);yMax+=1;}
+      const width=560,height=270,pad=42,right=30,top=18,bottom=36;
+      const x=v=>pad+(v-xMin)/Math.max(.1,xMax-xMin)*(width-pad-right);
+      const y=v=>top+(yMax-v)/(yMax-yMin)*(height-top-bottom);
+      const ticks=Array.from({length:5},(_,i)=>({value:yMin+(yMax-yMin)*i/4,at:top+(4-i)*(height-top-bottom)/4}));
+      const grid=ticks.map(t=>`<line x1="${pad}" y1="${t.at}" x2="${width-right}" y2="${t.at}" stroke="#b6c1ca" stroke-opacity=".35"/><text x="${pad-5}" y="${t.at+4}" fill="#64748b" text-anchor="end" font-size="11">${Math.round(t.value*10)/10}${isPctMode?'%':''}</text>`).join('');
+      const ageTicks=Array.from({length:5},(_,i)=>{const a=xMin+(xMax-xMin)*i/4;return `<text x="${x(a)}" y="${height-13}" text-anchor="middle" font-size="11" fill="#64748b">${Math.round(a*10)/10}</text>`;}).join('');
+      const paths=datasets.map(ds=>{const ps=(ds.data||[]).filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=xMin&&p.x<=xMax);
+        return `<polyline points="${ps.map(p=>x(p.x).toFixed(1)+','+y(p.y).toFixed(1)).join(' ')}" fill="none" stroke="${esc(ds.borderColor)}" stroke-width="${ds.isStandardLine?1.2:2.4}" ${ds.isStandardLine?'stroke-dasharray="'+esc((ds.borderDash||[4,4]).join(' '))+'"':''}/>`+
+        (ds.isStandardLine?'':ps.map(p=>`<circle cx="${x(p.x)}" cy="${y(p.y)}" r="3" fill="${esc(ds.borderColor)}"><title>${esc(ds.label)} · ${esc(p.dateStr||'')} · ${p.rawVal}${esc(unit)}</title></circle>`).join(''));
+      }).join('');
+      const legend=datasets.filter(ds=>!ds.isStandardLine).map(ds=>`<span class="text-xs mr-3" style="color:${esc(ds.borderColor)}">● ${esc(ds.label)}</span>`).join('');
+      document.getElementById('fallback-chart').innerHTML=`<svg viewBox="0 0 ${width} ${height}" style="width:100%;height:auto;max-height:90%" aria-label="성장 추세, 월령 기준">${grid}${ageTicks}${paths}<text x="${width-5}" y="${height-2}" text-anchor="end" fill="#64748b" font-size="10">개월</text></svg><div>${legend}</div>`;
     }
 
     function renderHistoryTable(child) {
-      const sorted = [...child.records].sort((a, b) => b.date.localeCompare(a.date));
+      const sorted = recordsNewestFirst(child);
       document.getElementById('history-count').textContent = `${sorted.length}건`;
       const tbody = document.getElementById('history-tbody');
 
@@ -1565,7 +2060,8 @@
               ${chip('키', r.height, 'cm', hPct, 'bg-teal-100 text-teal-800')}
               ${chip('몸무게', r.weight, 'kg', wPct, 'bg-indigo-100 text-indigo-800')}
               ${chip('발', r.foot, 'mm', null, '')}
-                    </div>
+              ${chip('머리둘레', r.head, 'cm', hdPct, 'bg-teal-100 text-teal-800')}
+            </div>
             ${r.note ? `<p class="text-xs text-slate-500">📝 ${esc(r.note)}</p>` : ''}
           </button>`;
       }).join('');
@@ -1586,6 +2082,7 @@
             <td class="py-3 px-4 whitespace-nowrap">${cell(r.height, hPct, 'bg-teal-50 text-teal-700')}</td>
             <td class="py-3 px-4 whitespace-nowrap">${cell(r.weight, wPct, 'bg-indigo-50 text-indigo-700')}</td>
             <td class="py-3 px-4 whitespace-nowrap">${r.foot !== null ? r.foot : '<span class="text-slate-300">-</span>'}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${cell(r.head, hdPct, 'bg-teal-50 text-teal-700')}</td>
             
             <td class="py-3 px-4 text-xs text-slate-500">${esc(r.note) || '-'}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
@@ -1619,9 +2116,36 @@
       }).join('');
     }
 
+    function renderVaccineList(child) {
+      const all=getVaccineItems(child);
+      const statusFor=i=>getHealthItemStatus(child,i);
+      const ranks={due:0,upcoming:1,overdue:2,verify:3,future:4,'legacy-group':5,legacy:6,done:7};
+      const checked=i=>['done','legacy','legacy-group'].includes(statusFor(i));
+      const filter=document.getElementById('vaccine-filter').value||'all';
+      const list=all.filter(i=>filter==='all'||(filter==='recorded'?checked(i):!checked(i))).sort((a,b)=>ranks[statusFor(a)]-ranks[statusFor(b)]);
+      const legacyGroups=new Set(all.filter(i=>statusFor(i)==='legacy-group').map(i=>i.legacyId));
+      const count=all.filter(i=>statusFor(i)==='done').length;
+      const pending=all.filter(i=>['due','upcoming','overdue'].includes(statusFor(i))).length;
+      const reserved=all.map(i=>({item:i,rec:vaccineRecord(child,i.id)})).filter(x=>x.rec&&x.rec.nextDate&&x.rec.nextDate>=localDateStr()).sort((a,b)=>a.rec.nextDate.localeCompare(b.rec.nextDate));
+      document.getElementById('vaccine-summary').innerHTML=`<strong class="text-slate-900">실제 기록 ${count}건 · 권장 시기 확인 ${pending}건</strong><p class="mt-1">기존 묶음 체크 ${legacyGroups.size}개는 개별 완료로 확정하지 않습니다.</p><p class="mt-1">${esc(VACCINE_SOURCE)}</p>`+
+        (reserved.length?`<div class="mt-2 border-t border-slate-200 pt-2"><strong>다음 예약</strong>${reserved.slice(0,5).map(x=>`<p class="mt-1">${esc(x.rec.nextDate)} · ${esc(x.item.title)} 이후</p>`).join('')}</div>`:'');
+      document.getElementById('vaccine-list').innerHTML=list.map(item=>{
+        const status=statusFor(item), rec=vaccineRecord(child,item.id), badge=STATUS_BADGE[status];
+        const range=itemDateRange(child,item), period=vaccinePeriodText(child,item);
+        const statusText=status==='overdue'?'권장 시기 지남 · 확인':badge.text;
+        return `<div class="p-3 rounded-xl border ${status==='due'?'border-amber-300 bg-amber-50/40':'border-slate-200 bg-slate-50/50'} space-y-2">
+          <div class="flex items-start justify-between gap-2 flex-wrap"><strong class="text-sm text-slate-900">${esc(item.title)}</strong><span class="text-[10px] font-bold px-2 py-1 rounded-full border ${badge.cls}">${statusText}</span></div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">${range?esc(range)+' · ':''}${esc(period)}</p>
+          ${rec?`<div class="text-xs text-slate-700"><strong>실제 접종일 ${esc(rec.date)}</strong>${rec.product?' · '+esc(rec.product):''}${rec.nextDate?'<p>다음 예약일 '+esc(rec.nextDate)+'</p>':''}${rec.note?'<p class="mt-1">'+esc(rec.note)+'</p>':''}</div>`:status.startsWith('legacy')?'<p class="text-[11px] text-indigo-700">이전 버전의 체크는 유지했습니다. 실제 접종 확인 후 기록하세요.</p>':''}
+          <button type="button" data-action="edit-vaccine" data-id="${esc(item.id)}" class="px-3 py-2 rounded-lg border border-teal-200 text-teal-700 text-xs font-bold bg-white">${rec?'기록 수정':'실제 접종 기록'}</button>
+          ${status==='legacy'||status==='legacy-group'? `<button type="button" data-action="clear-legacy-vaccine" data-id="${esc(item.legacyId||item.id)}" class="ml-1 text-xs text-slate-500 px-2 py-2">${status==='legacy-group'?'이전 묶음 체크 취소':'이전 체크 취소'}</button>` : ''}
+        </div>`;
+      }).join('')||'<p class="text-xs text-slate-500 p-3">이 상태의 접종 항목이 없어요.</p>';
+    }
+
     function renderHealthSchedules(child) {
       renderHealthList('checkup-list', NATIONAL_CHECKUPS, child);
-      renderHealthList('vaccine-list', getVaccineItems(child), child);
+      renderVaccineList(child);
     }
 
     function renderView() {
@@ -1654,7 +2178,7 @@
     }
 
     // ---------- 모달 ----------
-    const MODAL_IDS = ['measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal'];
+    const MODAL_IDS = ['measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal', 'duplicate-modal', 'vaccine-modal'];
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       document.body.style.overflow = 'hidden';
@@ -1768,6 +2292,9 @@
       document.getElementById('measure-modal-title').textContent = record ? '측정 기록 수정' : '측정치 기록하기';
       document.getElementById('measure-submit-btn').textContent = record ? '수정 저장' : '기록 추가하기';
       document.getElementById('m-date').value = record ? record.date : localDateStr();
+      const selected=state.children.find(c=>c.id===state.selectedChildId);
+      document.getElementById('m-date').min=selected?selected.birthDate:'';
+      document.getElementById('m-date').max=localDateStr();
       document.getElementById('m-height').value = record && record.height !== null ? record.height : '';
       document.getElementById('m-weight').value = record && record.weight !== null ? record.weight : '';
       document.getElementById('m-foot').value = record && record.foot !== null ? record.foot : '';
@@ -1776,6 +2303,58 @@
       document.getElementById('m-delete-btn').classList.toggle('hidden', !record);
       document.getElementById('m-delete-btn').dataset.id = record ? record.id : '';
       openModal('measure-modal');
+    }
+
+    let pendingDuplicate = null, pendingVaccineChild = null;
+    const RECORD_METRICS=['height','weight','foot','head'];
+    function mergeRecordValues(existing,incoming) {
+      const merged={...existing};
+      for (const key of RECORD_METRICS) {
+        const next=incoming[key], prev=existing[key];
+        if (next===null || next===undefined) continue;
+        if (prev!==null && prev!==undefined && prev!==next) return null;
+        merged[key]=next;
+      }
+      if (incoming.note && existing.note && incoming.note!==existing.note) return null;
+      if (incoming.note) merged.note=incoming.note;
+      return merged;
+    }
+    function commitMeasurement(child,incoming,editId,targetId) {
+      if (targetId) {
+        const target=child.records.find(r=>r.id===targetId);
+        const merged=target&&mergeRecordValues(target,incoming);
+        if (!merged) {showToast('서로 다른 값이나 메모가 있어 자동 병합할 수 없어요. 별도 저장 또는 기존 기록 수정으로 진행하세요.');return false;}
+        // 이미 존재하는 두 기록을 자동 삭제하지 않음: 수정 화면에서는 병합 금지.
+        if (editId) return false;
+        Object.assign(target,merged);
+      } else if (editId) {
+        const target=child.records.find(r=>r.id===editId);if(!target)return false;
+        Object.assign(target,incoming);
+      } else child.records.push({id:uid('r'),...incoming});
+      saveState(); closeAllModals(); pendingDuplicate=null; renderDetail();
+      showToast(targetId?'같은 날짜의 빈 항목을 병합했습니다.':editId?'기록이 수정되었습니다.':'성장 기록이 저장되었습니다.');
+      return true;
+    }
+    function openDuplicate(child,incoming,editId,duplicates) {
+      pendingDuplicate={childId:child.id,incoming,editId};
+      document.getElementById('duplicate-target').innerHTML=duplicates.map((r,i)=>`<option value="${esc(r.id)}">${i+1}. ${esc(RECORD_METRICS.filter(m=>r[m]!=null).map(m=>METRIC_META[m].label+' '+r[m]+METRIC_META[m].unit).join(' · ')||'측정값 없음')}</option>`).join('');
+      document.getElementById('duplicate-merge').disabled=!!editId;
+      document.getElementById('duplicate-hint').textContent=editId?'기존 기록 수정 중입니다. 다른 기존 기록을 자동 병합하지 않습니다.':'병합은 기존 값이 비어 있거나 새 값과 같을 때만 가능합니다.';
+      closeAllModals(); openModal('duplicate-modal');
+    }
+    function openVaccineModal(child,item) {
+      const rec=vaccineRecord(child,item.id);
+      pendingVaccineChild=child.id;
+      document.getElementById('vaccine-id').value=item.id;
+      document.getElementById('vaccine-modal-title').textContent=item.title;
+      document.getElementById('vaccine-modal-help').textContent='의료기관 또는 예방접종도우미에서 확인한 실제 접종 이력만 기록하세요. '+vaccinePeriodText(child,item);
+      const date=document.getElementById('vaccine-date');
+      date.min=child.birthDate;date.max=localDateStr();date.value=rec?rec.date:'';
+      document.getElementById('vaccine-product').value=rec?rec.product:'';
+      document.getElementById('vaccine-next').value=rec?rec.nextDate:'';
+      document.getElementById('vaccine-note').value=rec?rec.note:'';
+      document.getElementById('vaccine-remove').classList.toggle('hidden',!rec);
+      openModal('vaccine-modal');
     }
 
     // ---------- Chart 플러그인: 최신 점 라벨, 표준선 라벨 ----------
@@ -1966,10 +2545,15 @@
 
       if (editId) {
         const target = state.children.find((c) => c.id === editId);
-        if (target) Object.assign(target, { name, family, gender, birthDate });
+        if (!target) return;
+        if (target.records.some(r=>r.date<birthDate) || Object.values(target.vaccinationRecords||{}).some(r=>r.date<birthDate)) {
+          showToast('새 생년월일보다 이전 측정 또는 접종 기록이 있습니다. 기존 기록 날짜를 먼저 확인해주세요.');
+          return;
+        }
+        Object.assign(target, { name, family, gender, birthDate });
         showToast('아이 정보가 수정되었습니다.');
       } else {
-        const newChild = { id: uid('c'), name, family, gender, birthDate, completedHealth: [], records: [] };
+        const newChild = { id: uid('c'), name, family, gender, birthDate, completedHealth: [], vaccinationRecords: {}, records: [] };
         state.children.push(newChild);
         state.selectedChildId = newChild.id;
         state.detailTab = 'growth';
@@ -1997,20 +2581,51 @@
       if (date < child.birthDate) { showToast('측정 날짜가 생년월일보다 빠릅니다.'); return; }
       if (date > localDateStr()) { showToast('미래 날짜는 입력할 수 없습니다.'); return; }
       if (height === null && weight === null && foot === null && head === null) {
-        showToast('키, 몸무게, 발사이즈 중 최소 1개는 입력해주세요.');
+        showToast('키, 몸무게, 발사이즈, 머리둘레 중 최소 1개는 입력해주세요.');
         return;
       }
 
-      if (editId) {
-        const rec = child.records.find((r) => r.id === editId);
-        if (rec) Object.assign(rec, { date, height, weight, foot, head, note });
-      } else {
-        child.records.push({ id: uid('r'), date, height, weight, foot, head, note });
-      }
-      saveState();
+      const incoming={date,height,weight,foot,head,note};
+      const duplicates=child.records.filter(r=>r.date===date && r.id!==editId);
+      if (duplicates.length) {openDuplicate(child,incoming,editId,duplicates);return;}
+      commitMeasurement(child,incoming,editId,null);
+    });
+    document.getElementById('duplicate-cancel').addEventListener('click',()=>{
+      const draft=pendingDuplicate,child=draft&&state.children.find(c=>c.id===draft.childId);
+      if (!draft||!child){closeAllModals();return;}
       closeAllModals();
-      renderDetail();
-      showToast(editId ? '기록이 수정되었습니다.' : '성장 기록이 저장되었습니다.');
+      // 기존 입력 폼의 값 그대로 복귀
+      openModal('measure-modal');
+    });
+    function confirmDuplicate(merge) {
+      const draft=pendingDuplicate, child=draft&&state.children.find(c=>c.id===draft.childId);
+      if(!draft||!child)return;
+      commitMeasurement(child,draft.incoming,draft.editId,merge?document.getElementById('duplicate-target').value:null);
+    }
+    document.getElementById('duplicate-separate').addEventListener('click',()=>confirmDuplicate(false));
+    document.getElementById('duplicate-merge').addEventListener('click',()=>confirmDuplicate(true));
+    document.getElementById('vaccine-filter').addEventListener('change',()=>{
+      const child=state.children.find(c=>c.id===state.selectedChildId);if(child)renderVaccineList(child);
+    });
+    document.getElementById('vaccine-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const child=state.children.find(c=>c.id===pendingVaccineChild);
+      const id=document.getElementById('vaccine-id').value;
+      if(!child||!getVaccineItems(child).some(i=>i.id===id)) return;
+      const date=document.getElementById('vaccine-date').value;
+      const nextDate=document.getElementById('vaccine-next').value;
+      if(!isValidDateStr(date)||date<child.birthDate||date>localDateStr()){showToast('실제 접종일을 확인해주세요.');return;}
+      if(nextDate&&(!isValidDateStr(nextDate)||nextDate<date)){showToast('다음 예약일은 실제 접종일 이후로 입력해주세요.');return;}
+      child.vaccinationRecords=child.vaccinationRecords||{};
+      child.vaccinationRecords[id]={date,nextDate,product:document.getElementById('vaccine-product').value.trim().slice(0,60),note:document.getElementById('vaccine-note').value.trim().slice(0,100)};
+      saveState();closeAllModals();renderDetail();showToast('개별 접종 기록을 저장했습니다.');
+    });
+    document.getElementById('vaccine-remove').addEventListener('click',()=>{
+      const child=state.children.find(c=>c.id===pendingVaccineChild),id=document.getElementById('vaccine-id').value;
+      if(!child||!vaccineRecord(child,id))return;
+      askConfirm('접종 기록을 삭제할까요?','이 접종의 실제 날짜·제품·메모가 삭제됩니다. 기존 묶음 체크는 유지됩니다.','삭제',()=>{
+        delete child.vaccinationRecords[id];saveState();renderDetail();showToast('접종 기록을 삭제했습니다.');
+      });
     });
 
     document.getElementById('metric-tab-bar').addEventListener('click', (e) => {
@@ -2112,7 +2727,17 @@
       if (!btn) return;
       const action = btn.dataset.action;
 
-      if (action === 'pick-metric') {
+      if (action === 'edit-vaccine') {
+        const child=state.children.find(c=>c.id===state.selectedChildId);
+        const item=child&&getVaccineItems(child).find(i=>i.id===btn.dataset.id);
+        if (child&&item) openVaccineModal(child,item);
+      } else if(action==='clear-legacy-vaccine'){
+        const child=state.children.find(c=>c.id===state.selectedChildId),id=btn.dataset.id;
+        if(!child||!(child.completedHealth||[]).includes(id))return;
+        askConfirm('이전 체크를 취소할까요?',VACCINE_PARTS[id]?'이 묶음의 기존 확인 표시만 취소합니다. 개별 실제 접종 기록은 유지됩니다.':'실제 접종 기록은 삭제되지 않습니다.','체크 취소',()=>{
+          child.completedHealth=child.completedHealth.filter(x=>x!==id);saveState();renderDetail();
+        });
+      } else if (action === 'pick-metric') {
         state.activeMetric = btn.dataset.metric;
         saveState();
         renderDetail();
@@ -2136,6 +2761,8 @@
           state.overlayChildIds = state.overlayChildIds.filter((id) => id !== oid);
         } else {
           state.overlayChildIds.push(oid);
+          const c=state.children.find(c=>c.id===state.selectedChildId),other=state.children.find(c=>c.id===oid);
+          if(c&&other&&c.gender!==other.gender&&state.activeMetric!=='foot')state.chartMode='percentile';
         }
         saveState();
         renderDetail();
@@ -2216,7 +2843,18 @@
       }, 200);
     });
 
+    function updateDependencyNotice() {
+      const el=document.getElementById('dependency-notice');
+      const styleMissing=typeof window.tailwind==='undefined', chartMissing=typeof Chart==='undefined';
+      document.documentElement.classList.toggle('fallback-ui',styleMissing);
+      const reasons=[navigator.onLine===false?'오프라인 상태':'',styleMissing?'간소화 화면 사용':'',chartMissing?'간단 그래프 사용':''].filter(Boolean);
+      el.classList.toggle('hidden',!reasons.length);
+      el.textContent=reasons.length?reasons.join(' · ')+' — 현재 열린 화면에서 기록할 수 있어요. 재접속은 인터넷 연결이 필요할 수 있습니다.':'';
+    }
+    window.addEventListener('online',updateDependencyNotice);
+    window.addEventListener('offline',updateDependencyNotice);
     window.addEventListener('DOMContentLoaded', () => {
+      updateDependencyNotice();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
       let remembered = false;
       try { remembered = localStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
