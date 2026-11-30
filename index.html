@@ -114,7 +114,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 15:20:05</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 15:23:53</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -235,11 +235,10 @@
       <div id="detail-sub-growth" class="space-y-4">
         <!-- 그래프 카드 -->
         <div class="bg-white rounded-2xl border border-slate-200 p-3 sm:p-5 space-y-3">
-          <div id="metric-tab-bar" class="grid grid-cols-4 gap-1 p-1 bg-slate-100 rounded-xl">
+          <div id="metric-tab-bar" class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl">
             <button type="button" data-metric="height" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">키</button>
             <button type="button" data-metric="weight" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">몸무게</button>
             <button type="button" data-metric="foot" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">발</button>
-            <button type="button" data-metric="head" class="metric-btn py-1.5 text-sm font-semibold rounded-lg">머리</button>
           </div>
           <div class="flex items-center justify-between gap-2">
             <div id="overlay-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0"></div>
@@ -262,7 +261,7 @@
         </div>
 
         <!-- 2) SUMMARY NUMBERS BELOW GRAPH -->
-        <div id="detail-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+        <div id="detail-summary-cards" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
 
         <!-- 3) MEASUREMENT HISTORY TABLE -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -281,7 +280,7 @@
                   <th class="py-3 px-4 font-semibold">키 (cm)</th>
                   <th class="py-3 px-4 font-semibold">몸무게 (kg)</th>
                   <th class="py-3 px-4 font-semibold">발사이즈 (mm)</th>
-                  <th class="py-3 px-4 font-semibold">머리둘레 (cm)</th>
+                  
                   <th class="py-3 px-4 font-semibold">메모</th>
                   <th class="py-3 px-4 font-semibold text-right">관리</th>
                 </tr>
@@ -344,12 +343,12 @@
             <input id="m-weight" type="number" step="0.1" min="1" max="120" placeholder="예: 14.8" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">발사이즈 (맨발, mm)</label>
             <input id="m-foot" type="number" step="1" min="60" max="300" placeholder="예: 155" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
-          <div>
+          <div class="hidden">
             <label class="block text-xs font-semibold text-slate-600 mb-1">머리둘레 (cm)</label>
             <input id="m-head" type="number" step="0.1" min="25" max="65" placeholder="예: 48.5" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
@@ -1098,7 +1097,7 @@
           const wPct = lw ? calcPercentile('weight', c.gender, c.birthDate, lw.date, lw.value) : null;
           const dueCount = getChildAlerts(c).filter((a) => a.status === 'due' || a.status === 'overdue').length;
           const bDays = getDaysUntilBirthday(c.birthDate);
-          const extra = [lf ? `발 ${lf.value}mm` : '', lhd ? `머리 ${lhd.value}cm` : ''].filter(Boolean).join(' · ');
+          const extra = lf ? `발 ${lf.value}mm` : '';
           return `
             <button type="button" data-action="open-child" data-id="${esc(c.id)}"
               class="text-left ${c.gender === 'M' ? 'card-boy' : 'card-girl'} rounded-2xl border p-4 transition">
@@ -1190,6 +1189,9 @@
 
       state.xAxisMode = 'age';
       state.showStandard = true;
+      if (!['height', 'weight', 'foot'].includes(state.activeMetric)) state.activeMetric = 'height';
+      if (state.activeMetric === 'foot') state.chartMode = 'value';
+      document.getElementById('chart-mode-bar').classList.toggle('invisible', state.activeMetric === 'foot');
       document.querySelectorAll('.metric-btn').forEach((btn) => seg(btn, btn.dataset.metric === state.activeMetric));
       document.querySelectorAll('.chart-mode-btn').forEach((btn) => seg(btn, btn.dataset.chartMode === state.chartMode));
       const ropts = rangeOptions(child);
@@ -1216,7 +1218,7 @@
       renderChart(child);
 
       const cardsEl = document.getElementById('detail-summary-cards');
-      cardsEl.innerHTML = ['height', 'weight', 'foot', 'head'].map((m) => {
+      cardsEl.innerHTML = ['height', 'weight', 'foot'].map((m) => {
         const meta = METRIC_META[m];
         const latest = getLatestMetric(child, m);
         const pct = latest && m !== 'foot' ? calcPercentile(m, child.gender, child.birthDate, latest.date, latest.value) : null;
@@ -1347,7 +1349,12 @@
       const span = range === 'all' ? Math.ceil(nowAge) + 1 : Number(range);
       const step = niceStep(span);
       const xMax = Math.ceil((nowAge + 0.5) / step) * step;
-      const xMin = range === 'all' ? 0 : Math.max(0, xMax - Math.ceil(span / step) * step);
+      let xMin = range === 'all' ? 0 : Math.max(0, xMax - Math.ceil(span / step) * step);
+      // 드물게 재는 항목(발 등)은 기간 안에 점이 2개 미만이면 최근 2개가 보이도록 시작점을 넓힘
+      const own = childPoints[0];
+      if (own.length >= 2 && own.filter((pt) => pt.ageM >= xMin).length < 2) {
+        xMin = Math.max(0, Math.floor((own[own.length - 2].ageM - 1) / step) * step);
+      }
       childPoints.forEach((pts, i) => { childPoints[i] = pts.filter((pt) => pt.ageM >= xMin && pt.ageM <= xMax); });
 
       if (xMode === 'age') {
@@ -1494,8 +1501,7 @@
               ${chip('키', r.height, 'cm', hPct, 'bg-teal-100 text-teal-800')}
               ${chip('몸무게', r.weight, 'kg', wPct, 'bg-indigo-100 text-indigo-800')}
               ${chip('발', r.foot, 'mm', null, '')}
-              ${chip('머리', r.head, 'cm', hdPct, 'bg-purple-100 text-purple-800')}
-            </div>
+                    </div>
             ${r.note ? `<p class="text-xs text-slate-500">📝 ${esc(r.note)}</p>` : ''}
           </button>`;
       }).join('');
@@ -1516,7 +1522,7 @@
             <td class="py-3 px-4 whitespace-nowrap">${cell(r.height, hPct, 'bg-teal-50 text-teal-700')}</td>
             <td class="py-3 px-4 whitespace-nowrap">${cell(r.weight, wPct, 'bg-indigo-50 text-indigo-700')}</td>
             <td class="py-3 px-4 whitespace-nowrap">${r.foot !== null ? r.foot : '<span class="text-slate-300">-</span>'}</td>
-            <td class="py-3 px-4 whitespace-nowrap">${cell(r.head, hdPct, 'bg-purple-50 text-purple-700')}</td>
+            
             <td class="py-3 px-4 text-xs text-slate-500">${esc(r.note) || '-'}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <button type="button" data-action="edit-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">수정</button>
@@ -1926,7 +1932,7 @@
       if (date < child.birthDate) { showToast('측정 날짜가 생년월일보다 빠릅니다.'); return; }
       if (date > localDateStr()) { showToast('미래 날짜는 입력할 수 없습니다.'); return; }
       if (height === null && weight === null && foot === null && head === null) {
-        showToast('키, 몸무게, 발사이즈, 머리둘레 중 최소 1개는 입력해주세요.');
+        showToast('키, 몸무게, 발사이즈 중 최소 1개는 입력해주세요.');
         return;
       }
 
