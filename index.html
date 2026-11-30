@@ -466,7 +466,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 18:28:04</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 18:44:23</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -519,17 +519,8 @@
           </div>
       </div>
 
-      <!-- 집 화면: 그 집 아이들 겹쳐보기 그래프 -->
-      <div id="family-chart-card" class="hidden bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div id="family-chart-legend" class="flex items-center gap-3 flex-wrap min-w-0"></div>
-          <div id="family-metric-bar" class="inline-flex rounded-lg bg-slate-100 p-0.5 shrink-0">
-            <button type="button" data-fmetric="height" class="fmetric-btn px-3 py-1 text-xs font-semibold rounded-md">키</button>
-            <button type="button" data-fmetric="weight" class="fmetric-btn px-3 py-1 text-xs font-semibold rounded-md">몸무게</button>
-          </div>
-        </div>
-        <div class="relative h-[260px] sm:h-[340px]"><canvas id="family-chart"></canvas></div>
-      </div>
+      <!-- 집별 겹쳐보기 그래프 (키 · 몸무게) -->
+      <div id="family-charts" class="space-y-3"></div>
 
       <!-- Children Grid FIRST -->
       <div id="urgent-box" class="hidden"></div>
@@ -1674,52 +1665,39 @@
       }
     }
 
-    let familyChart = null;
-    let familyMetric = 'height';
+    let familyCharts = [];
 
-    function renderFamilyChart(list) {
-      const card = document.getElementById('family-chart-card');
-      if (familyChart) { familyChart.destroy(); familyChart = null; }
-      const kids = list.filter((c) => c.records.some((r) => r[familyMetric] !== null && r[familyMetric] !== undefined));
-      if (typeof Chart === 'undefined' || !kids.length) { card.classList.add('hidden'); return; }
-      card.classList.remove('hidden');
-      document.querySelectorAll('.fmetric-btn').forEach((b) => { const on = b.dataset.fmetric === familyMetric;
-        b.classList.toggle('bg-white', on); b.classList.toggle('shadow-sm', on); b.classList.toggle('text-slate-900', on); b.classList.toggle('text-slate-500', !on); });
-      const meta = METRIC_META[familyMetric];
+    // 집 하나의 아이들을 월령 축에 겹쳐 그림 (키·몸무게, 3~97% 띠)
+    function drawFamilyChart(canvas, kids, metric) {
+      const meta = METRIC_META[metric];
       const th = chartTheme();
       const pts = kids.map((c) => c.records
-        .filter((r) => r[familyMetric] !== null && r[familyMetric] !== undefined)
-        .map((r) => ({ x: calcAgeMonths(c.birthDate, r.date), y: Number(r[familyMetric]), dateStr: r.date,
-          pct: calcPercentile(familyMetric, c.gender, c.birthDate, r.date, Number(r[familyMetric])) }))
+        .filter((r) => r[metric] !== null && r[metric] !== undefined)
+        .map((r) => ({ x: calcAgeMonths(c.birthDate, r.date), y: Number(r[metric]), dateStr: r.date,
+          pct: calcPercentile(metric, c.gender, c.birthDate, r.date, Number(r[metric])) }))
         .sort((a, b) => a.x - b.x));
       const allX = pts.flat().map((p) => p.x);
+      if (!allX.length) return null;
       let xMin = Math.min(...allX), xMax = Math.max(...allX, ...kids.map((c) => calcAgeMonths(c.birthDate)));
       const pad = Math.max(1, Math.round((xMax - xMin) * 0.06));
       xMin = Math.max(0, Math.floor(xMin - pad)); xMax = Math.ceil(xMax + pad);
-      const canvas = document.getElementById('family-chart');
-      const step = niceStep(xMax - xMin, canvas.parentElement.clientWidth || 320);
+      const step = niceStep(xMax - xMin, (canvas.parentElement.clientWidth || 160) - 30);
       const genders = [...new Set(kids.map((c) => c.gender))];
       const datasets = [];
       if (genders.length === 1) {
-        datasets.push(...buildStandardDatasets(familyMetric, genders[0], xMin, xMax).map((ds, li) => ({ ...ds,
-          borderDash: [5, 4], fill: li === 1 ? '-1' : false, backgroundColor: BAND_FILL })));
+        datasets.push(...buildStandardDatasets(metric, genders[0], xMin, xMax).map((ds, li) => ({ ...ds,
+          borderWidth: 1, borderDash: [4, 3], fill: li === 1 ? '-1' : false, backgroundColor: BAND_FILL })));
       }
       kids.forEach((c, i) => {
         const color = th.palette[i % th.palette.length];
-        datasets.push({ label: c.name, data: pts[i], borderColor: color, backgroundColor: color, borderWidth: 2.6,
-          pointRadius: 3.5, pointBorderColor: 'rgba(255,255,255,0.9)', pointBorderWidth: 1.5, pointHoverRadius: 7,
+        datasets.push({ label: c.name, data: pts[i], borderColor: color, backgroundColor: color, borderWidth: 2.2,
+          pointRadius: 2.5, pointBorderColor: 'rgba(255,255,255,0.9)', pointBorderWidth: 1, pointHoverRadius: 6,
           tension: 0.2, fill: false, order: i });
       });
-      document.getElementById('family-chart-legend').innerHTML = kids.map((c, i) => {
-        const l = getLatestMetric(c, familyMetric);
-        return `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-          <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}
-          <span class="text-xs font-semibold text-slate-500">${l ? l.value + meta.unit : ''}</span></button>`;
-      }).join('');
-      familyChart = new Chart(canvas, {
+      return new Chart(canvas, {
         type: 'line', data: { datasets },
         options: {
-          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 6, right: 6 } },
+          responsive: true, maintainAspectRatio: false, layout: { padding: { top: 4, right: 4 } },
           interaction: { mode: 'nearest', intersect: false },
           plugins: {
             legend: { display: false },
@@ -1728,24 +1706,50 @@
               label: (it) => `${it.dataset.label}: ${it.raw.y}${meta.unit}${it.raw.pct !== null ? ' · ' + pctLabel(it.raw.pct) : ''}` } }
           },
           scales: {
-            x: { type: 'linear', min: xMin, max: xMax,
-              title: { display: true, text: '개월', font: { size: 11, weight: '600' }, color: th.title, align: 'end' },
-              grid: { color: th.grid }, border: { display: false },
-              ticks: { color: th.tick, stepSize: step, includeBounds: false, maxRotation: 0 } },
-            y: { grid: { color: th.grid }, border: { display: false }, ticks: { color: th.tick, maxTicksLimit: 6 } }
+            x: { type: 'linear', min: xMin, max: xMax, grid: { color: th.grid }, border: { display: false },
+              ticks: { color: th.tick, stepSize: step, includeBounds: false, maxRotation: 0, font: { size: 10 }, callback: (v) => `${v}개월` } },
+            y: { grid: { color: th.grid }, border: { display: false }, ticks: { color: th.tick, maxTicksLimit: 5, font: { size: 10 } } }
           }
         }
       });
     }
 
-    // 화면 순서: 전체 = 요약 → 아이 → 일정 / 집 = 겹쳐보기 그래프 → 일정 → 아이
-    function orderHome(isAll) {
+    function renderFamilyCharts(list, isAll) {
+      familyCharts.forEach((ch) => ch && ch.destroy());
+      familyCharts = [];
+      const box = document.getElementById('family-charts');
+      if (typeof Chart === 'undefined' || !list.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      const th = chartTheme();
+      const fams = [...new Set(list.map((c) => c.family))];
+      box.innerHTML = fams.map((f, fi) => {
+        const kids = list.filter((c) => c.family === f);
+        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}</button>`).join('');
+        const card = (m) => `<div class="bg-white rounded-2xl border border-slate-200 p-3">
+            <p class="text-xs font-bold text-slate-500 mb-1">${METRIC_META[m].label} <span class="font-medium text-slate-400">${METRIC_META[m].unit}</span></p>
+            <div class="relative h-[170px] sm:h-[240px]"><canvas data-fam="${fi}" data-metric="${m}"></canvas></div>
+          </div>`;
+        return `<div>
+            <div class="flex items-center gap-3 flex-wrap px-1 mb-2">
+              ${isAll ? `<button type="button" data-action="filter-family" data-family="${esc(f)}" class="family-chip-link text-sm font-extrabold text-slate-900">${esc(f)} &rsaquo;</button>` : ''}
+              ${legend}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">${card('height')}${card('weight')}</div>
+          </div>`;
+      }).join('');
+      box.querySelectorAll('canvas').forEach((cv) => {
+        const kids = list.filter((c) => c.family === fams[Number(cv.dataset.fam)]);
+        familyCharts.push(drawFamilyChart(cv, kids, cv.dataset.metric));
+      });
+    }
+
+    // 화면 순서: 그래프 → 다가오는 일정 → 아이 카드
+    function orderHome() {
       const view = document.getElementById('view-home');
-      const ids = isAll
-        ? ['home-head', 'home-summary', 'home-tabs', 'family-chart-card', 'urgent-box', 'children-grid', 'schedule-box', 'alerts-container']
-        : ['home-head', 'home-tabs', 'family-chart-card', 'schedule-box', 'urgent-box', 'children-grid', 'home-summary', 'alerts-container'];
-      ids.forEach((id) => { const el = document.getElementById(id); if (el) view.appendChild(el); });
-      document.getElementById('home-summary').classList.toggle('hidden', !isAll);
+      ['home-head', 'home-tabs', 'family-charts', 'schedule-box', 'urgent-box', 'children-grid', 'home-summary', 'alerts-container']
+        .forEach((id) => { const el = document.getElementById(id); if (el) view.appendChild(el); });
+      document.getElementById('home-summary').classList.add('hidden');
     }
 
     function renderHome() {
@@ -1833,9 +1837,8 @@
       }
 
       renderSchedule(list);
-      orderHome(isAll);
-      if (isAll) { if (familyChart) { familyChart.destroy(); familyChart = null; } document.getElementById('family-chart-card').classList.add('hidden'); }
-      else renderFamilyChart(list);
+      orderHome();
+      renderFamilyCharts(list, isAll);
     }
 
     function renderUrgent(children) {
@@ -2869,11 +2872,6 @@
       const list = document.getElementById('home-alerts-list');
       list.classList.toggle('hidden');
       document.getElementById('checkup-chevron').classList.toggle('rotate-180', !list.classList.contains('hidden'));
-    });
-
-    document.getElementById('family-metric-bar').addEventListener('click', (e) => {
-      const b = e.target.closest('.fmetric-btn'); if (!b) return;
-      familyMetric = b.dataset.fmetric; renderHome();
     });
 
     document.getElementById('schedule-more').addEventListener('click', () => {
