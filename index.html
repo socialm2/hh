@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="성장노트" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>우리 가족·친척 아이 성장관리</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* iOS는 16px 미만 입력칸에 포커스하면 화면을 확대하므로 모바일에서 16px로 */
+    #growth-chart { max-width: 100%; }
+    @media (max-width: 639px) { input, select, textarea { font-size: 16px !important; } }
+    body.locked #app-shell { display: none; }
+    body { -webkit-tap-highlight-color: transparent; padding-bottom: env(safe-area-inset-bottom); }
+  </style>
+</head>
+<body class="locked min-h-screen">
+  <!-- 접속 관문 -->
+  <div id="gate" class="fixed inset-0 z-[60] bg-gradient-to-b from-teal-600 to-teal-800 flex items-center justify-center p-6">
+    <form id="gate-form" class="w-full max-w-xs bg-white rounded-3xl shadow-2xl p-6 space-y-4 text-center">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-600 text-white flex items-center justify-center text-2xl">📏</div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900">우리 가족 아이 성장노트</h1>
+        <p class="text-xs text-slate-500 mt-1">가족 비밀번호를 입력해주세요.</p>
+      </div>
+      <input id="gate-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="가족 비밀번호" class="w-full px-3 py-3 text-center tracking-widest text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      <p id="gate-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 올바르지 않습니다.</p>
+      <label class="flex items-center justify-center gap-2 text-xs text-slate-600 select-none">
+        <input id="gate-remember" type="checkbox" checked class="rounded text-teal-600 focus:ring-teal-500" /> 이 기기에서 기억하기
+      </label>
+      <button id="gate-submit" type="submit" class="w-full py-3 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-60 rounded-xl">들어가기</button>
+    </form>
+  </div>
+
+  <div id="app-shell" class="min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30" style="padding-top: env(safe-area-inset-top)">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-2 sm:gap-3 text-left min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
+          <p class="text-xs text-slate-500 hidden sm:block">가족 공간별 관리 · 2017 성장도표 백분위 · 생일 &amp; 검진·접종 알림</p>
+        </div>
+      </button>
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="open-guide-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl">
+          <span class="w-4 h-4 rounded-full bg-teal-600 text-white text-[10px] flex items-center justify-center">?</span>
+          <span>사용법</span>
+        </button>
+        <button id="lock-btn" type="button" aria-label="잠그기" title="잠그기" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+        </button>
+        <button id="open-add-child-btn" type="button" class="inline-flex items-center gap-1 px-3 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
+          <span><span class="sm:hidden">등록</span><span class="hidden sm:inline">아이 등록</span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+    <!-- HOME VIEW: Family Switcher -> Children Grid -> Alerts BELOW -->
+    <section id="view-home" class="space-y-4 sm:space-y-6">
+      <!-- 사용법 안내 배너 -->
+      <button id="guide-banner" type="button" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-teal-600 text-white text-left shadow-sm">
+        <span class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-lg shrink-0">📖</span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-sm font-bold">처음이세요? 사용법 1분 보기</span>
+          <span class="block text-[11px] text-teal-50">등록 → 기록 → 그래프 → 검진·접종 체크</span>
+        </span>
+        <span class="text-xs font-semibold shrink-0">보기 &rarr;</span>
+      </button>
+      <!-- Family Space Navigation Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="space-title" class="text-base sm:text-lg font-bold text-slate-900">전체 가족 보기</h2>
+              <button id="rename-family-btn" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                </svg>
+                <span>가족 이름 수정</span>
+              </button>
+            </div>
+            <p id="space-subtitle" class="text-xs text-slate-500 mt-0.5">아이 이름을 누르면 성장 그래프가 바로 열립니다.</p>
+          </div>
+          <div id="family-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0"></div>
+        </div>
+      </div>
+
+      <!-- Children Grid FIRST -->
+      <div id="children-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Context-Aware Alerts BELOW -->
+      <div id="alerts-container" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="birthday-alerts-box" class="hidden bg-rose-50/90 rounded-2xl border border-rose-200 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-rose-500 text-white flex items-center justify-center shrink-0 text-sm">🎂</span>
+            <div>
+              <h3 id="birthday-alert-title" class="text-sm font-bold text-rose-950">다가오는 친척 아이 생일 알림</h3>
+              <p id="birthday-alert-sub" class="text-[11px] text-rose-800">생일이 가까운 친척 아이들을 미리 챙겨보세요.</p>
+            </div>
+          </div>
+          <div id="birthday-alerts-list" class="space-y-2"></div>
+        </div>
+
+        <div id="home-alerts-box" class="hidden bg-amber-50/90 rounded-2xl border border-amber-200 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center gap-2">
+            <span class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+              </svg>
+            </span>
+            <div>
+              <h3 id="checkup-alert-title" class="text-sm font-bold text-amber-950">국가 영유아검진 · 예방접종 알림</h3>
+              <p id="checkup-alert-sub" class="text-[11px] text-amber-800">현재 월령 기준으로 진행 시기이거나 곧 다가오는 일정입니다.</p>
+            </div>
+          </div>
+          <div id="home-alerts-list" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DETAIL VIEW: Graph FIRST -> Summary Numbers BELOW -> History Table -->
+    <section id="view-detail" class="hidden space-y-5">
+      <!-- Child Header -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="back-home-btn" type="button" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition shrink-0" aria-label="목록으로">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="detail-name" class="text-lg sm:text-xl font-bold text-slate-900">이름</h2>
+              <span id="detail-family-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">가정</span>
+              <span id="detail-gender-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">성별</span>
+              <span id="detail-bday-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">생일</span>
+            </div>
+            <p id="detail-meta" class="text-xs text-slate-500 mt-1">생년월일 · 현재 월령</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="open-measure-modal-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>기록 입력</span>
+          </button>
+          <button id="detail-edit-child-btn" type="button" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl border border-slate-200 transition">
+            정보 수정
+          </button>
+          <button id="detail-delete-child-btn" type="button" class="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition">
+            삭제
+          </button>
+        </div>
+      </div>
+
+      <!-- Detail Sub-tabs -->
+      <div class="grid grid-cols-2 sm:flex gap-2 border-b border-slate-200">
+        <button type="button" data-detail-tab="growth" class="detail-tab-btn px-4 py-2.5 text-sm font-semibold border-b-2 border-teal-600 text-teal-700">
+          성장 기록
+        </button>
+        <button type="button" data-detail-tab="health" class="detail-tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">
+          검진·접종 <span id="detail-health-badge" class="ml-1 hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-500 text-white">0</span>
+        </button>
+      </div>
+
+      <!-- DETAIL SUBTAB 1: GROWTH (GRAPH FIRST!) -->
+      <div id="detail-sub-growth" class="space-y-5">
+        <!-- 1) MAIN GRAPH CARD FIRST -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+          <!-- Top Controls: Metric Switcher + Value/Percentile Mode -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="metric-tab-bar">
+              <button type="button" data-metric="height" class="metric-btn px-3 py-1.5 text-sm whitespace-nowrap font-semibold rounded-xl bg-teal-600 text-white">키<span class="hidden sm:inline"> (cm)</span></button>
+              <button type="button" data-metric="weight" class="metric-btn px-3 py-1.5 text-sm whitespace-nowrap font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">몸무게<span class="hidden sm:inline"> (kg)</span></button>
+              <button type="button" data-metric="foot" class="metric-btn px-3 py-1.5 text-sm whitespace-nowrap font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200"><span class="sm:hidden">발</span><span class="hidden sm:inline">발사이즈 (mm)</span></button>
+              <button type="button" data-metric="head" class="metric-btn px-3 py-1.5 text-sm whitespace-nowrap font-semibold rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200"><span class="sm:hidden">머리</span><span class="hidden sm:inline">머리둘레 (cm)</span></button>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-1 shrink-0" id="chart-mode-bar">
+              <button type="button" data-chart-mode="value" class="chart-mode-btn px-3 py-1 text-xs font-semibold rounded-lg bg-white text-slate-900 shadow-sm">수치 보기</button>
+              <button type="button" data-chart-mode="percentile" class="chart-mode-btn px-3 py-1 text-xs font-semibold rounded-lg text-slate-600">백분위(%) 보기</button>
+            </div>
+          </div>
+
+          <!-- Graph Spotlight: Current Metric Explanation & Meaning -->
+          <div id="graph-spotlight" class="rounded-xl bg-teal-50/80 border border-teal-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"></div>
+
+          <!-- Chart Container -->
+          <div class="relative h-72 sm:h-[22rem]">
+            <canvas id="growth-chart"></canvas>
+          </div>
+
+          <!-- Graph Reading Legend & Options -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <p id="chart-caption" class="text-xs text-slate-600 font-medium"></p>
+            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+              <select id="xaxis-mode-select" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="age">X축: 생후 월령(개월)</option>
+                <option value="date">X축: 측정 날짜</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+                <input id="show-standard-toggle" type="checkbox" checked class="rounded text-teal-600 focus:ring-teal-500" />
+                <span>표준 백분위선</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sibling / Relative Overlay Bar -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-xs font-bold text-slate-700">다른 아이 그래프 겹쳐 보기</span>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button id="select-siblings-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-teal-200 text-teal-700 hover:bg-teal-50 rounded-lg transition">
+                  같은 집 형제·자매 겹치기
+                </button>
+                <button id="select-all-overlay-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 rounded-lg transition">
+                  친척 모두 겹치기
+                </button>
+                <button id="clear-overlay-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                  혼자만 보기
+                </button>
+              </div>
+            </div>
+            <div id="overlay-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 2) SUMMARY NUMBERS BELOW GRAPH -->
+        <div class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 px-1">
+            <h3 class="text-sm font-bold text-slate-800">최근 측정 수치 및 백분위 요약</h3>
+            <span class="text-[11px] text-slate-500">백분위 = 또래 100명 중 우리 아이보다 작은(가벼운) 아이 수 · 50% = 중앙값</span>
+          </div>
+          <div id="detail-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        </div>
+
+        <!-- 3) MEASUREMENT HISTORY TABLE -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">측정 기록 내역</h3>
+            <span id="history-count" class="text-xs text-slate-500">총 0건</span>
+          </div>
+          <div id="history-cards" class="sm:hidden divide-y divide-slate-100"></div>
+          <div class="hidden sm:block overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-500 text-xs border-b border-slate-200">
+                  <th class="py-3 px-4 font-semibold">측정일</th>
+                  <th class="py-3 px-4 font-semibold">월령</th>
+                  <th class="py-3 px-4 font-semibold">키 (cm)</th>
+                  <th class="py-3 px-4 font-semibold">몸무게 (kg)</th>
+                  <th class="py-3 px-4 font-semibold">발사이즈 (mm)</th>
+                  <th class="py-3 px-4 font-semibold">머리둘레 (cm)</th>
+                  <th class="py-3 px-4 font-semibold">메모</th>
+                  <th class="py-3 px-4 font-semibold text-right">관리</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- DETAIL SUBTAB 2: NATIONAL CHECKUPS & VACCINES -->
+      <div id="detail-sub-health" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">국가 영유아 건강검진 (1~8차) &amp; 구강검진</h3>
+            <p class="text-xs text-slate-500 mt-0.5">국민건강보험공단 기준 · 완료한 검진은 체크해 두세요.</p>
+          </div>
+          <div id="checkup-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">어린이 국가예방접종 일정표</h3>
+            <p class="text-xs text-slate-500 mt-0.5">질병관리청 표준예방접종일정표 기준 · 완료한 접종은 체크해 두세요.</p>
+          </div>
+          <div id="vaccine-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Measurement (keeps main screen clean & graph first) -->
+  <div id="measure-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md max-h-[92vh] overflow-y-auto shadow-xl border border-slate-200" style="padding-bottom: env(safe-area-inset-bottom)">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="measure-modal-title" class="text-base font-bold text-slate-900">측정치 기록하기</h3>
+          <p class="text-[11px] text-slate-500 mt-0.5">모르는 항목은 비워두고 아는 값만 입력해도 됩니다.</p>
+        </div>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="measure-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="m-edit-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">측정 날짜</label>
+          <input id="m-date" type="date" required class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">키 (cm)</label>
+            <input id="m-height" type="number" step="0.1" min="30" max="200" placeholder="예: 95.4" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">몸무게 (kg)</label>
+            <input id="m-weight" type="number" step="0.1" min="1" max="120" placeholder="예: 14.8" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">발사이즈 (mm)</label>
+            <input id="m-foot" type="number" step="1" min="60" max="300" placeholder="예: 155" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">머리둘레 (cm)</label>
+            <input id="m-head" type="number" step="0.1" min="25" max="65" placeholder="예: 48.5" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">메모 (선택)</label>
+          <input id="m-note" type="text" placeholder="예: 영유아검진, 신발 새로 삼" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="pt-2 flex gap-2 justify-end">
+          <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
+          <button id="measure-submit-btn" type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition">
+            기록 추가하기
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: PIN (기기별로 직접 설정, 실수 방지용) -->
+  <div id="pin-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-xs shadow-xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="pin-modal-title" class="text-base font-bold text-slate-900">관리자 비밀번호 확인</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="pin-form" class="space-y-3">
+        <p id="pin-desc" class="text-xs text-slate-500">아이 삭제 전에 가족 비밀번호를 한 번 더 입력해주세요.</p>
+        <input id="pin-input" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required placeholder="가족 비밀번호" class="w-full px-3 py-2.5 text-center tracking-widest text-base font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <p id="pin-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 올바르지 않습니다.</p>
+        <div class="flex gap-2 justify-end pt-1">
+          <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">확인</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Rename Family -->
+  <div id="rename-family-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">가족 이름 수정</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="rename-family-form" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">새 가족 이름</label>
+          <input id="rf-new-name" type="text" required placeholder="예: 큰집, 처남집" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex gap-2 justify-end pt-1">
+          <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">변경</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Child -->
+  <div id="child-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md max-h-[92vh] overflow-y-auto shadow-xl border border-slate-200" style="padding-bottom: env(safe-area-inset-bottom)">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="child-modal-title" class="text-base font-bold text-slate-900">새 아이 등록</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="child-form" class="p-5 space-y-3.5">
+        <input type="hidden" id="c-edit-id" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">아이 이름</label>
+            <input id="c-name" type="text" required placeholder="예: 지우" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">가정 (소속)</label>
+            <input id="c-family" type="text" required list="family-datalist" placeholder="예: 우리집, 처제네" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            <datalist id="family-datalist"></datalist>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">성별</label>
+            <select id="c-gender" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+              <option value="M">남아</option>
+              <option value="F">여아</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">생년월일</label>
+            <input id="c-birth" type="date" required class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2 justify-end">
+          <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Generic Confirm -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 p-5 space-y-4">
+      <h3 id="confirm-title" class="text-base font-bold text-slate-900">확인</h3>
+      <p id="confirm-desc" class="text-sm text-slate-600 whitespace-pre-line"></p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: 사용설명서 -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-md max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200">
+      <div class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">📖 사용법 (1분)</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg" aria-label="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <ol class="px-5 py-4 space-y-3.5 overflow-y-auto text-sm text-slate-700 leading-relaxed">
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">1</span>
+          <div><b>아이 등록</b> — 오른쪽 위 <b>[+ 등록]</b>에서 이름·가정(우리집, 처제네…)·성별·생년월일을 넣어요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
+          <div><b>키·몸무게 기록</b> — 아이 카드를 누르고 <b>[+ 기록 입력]</b>. 아는 값만 넣어도 돼요. 잘못 넣은 건 기록 목록의 <b>수정</b>으로 고쳐요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+          <div><b>그래프 읽기</b> — 점선은 국가 성장도표(3·50·97%). <b>백분위 70%</b> = 또래 100명 중 70명보다 크다는 뜻(큰 쪽부터 약 31번째). 50%가 한가운데예요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">4</span>
+          <div><b>형제·친척 비교</b> — 그래프 아래 <b>[같은 집 형제 겹치기]</b>나 아이 이름을 눌러 같은 월령끼리 겹쳐 봐요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">5</span>
+          <div><b>검진·접종 체크</b> — 아이 화면의 <b>[검진·접종]</b> 탭에서 끝난 항목을 체크해요. 시기가 된 항목은 첫 화면 아래 알림에 떠요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">6</span>
+          <div><b>홈 화면에 앱처럼 추가</b> — 아이폰 사파리: 공유 버튼 → <b>홈 화면에 추가</b>. 안드로이드 크롬: ⋮ → <b>홈 화면에 추가</b>.</div></li>
+        <li class="list-none">      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900 leading-relaxed">
+        ⚠️ 기록은 <b>이 휴대폰 브라우저에만</b> 저장돼요. 휴대폰을 바꾸거나 인터넷 사용 기록을 지우면 사라질 수 있어요. 검진·접종 기간은 참고용이니 정확한 건 건강iN·예방접종도우미에서 확인하세요.
+      </div></li>
+      </ol>
+
+      <div class="px-5 pb-5" style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom))">
+        <button type="button" class="close-modal-btn w-full py-3 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">시작하기</button>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /app-shell -->
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-4 right-4 sm:left-auto sm:right-5 text-center sm:text-left z-[70] hidden px-4 py-3 rounded-xl bg-slate-900 text-white text-sm font-medium shadow-lg"></div>
+
+  <script>
+    const STORAGE_KEY = 'family_growth_tracker_v3';
+    // 우리집 아이 기본 정보는 가족 비밀번호로 암호화되어 있음 (PBKDF2-SHA256 → AES-256-GCM)
+    // 비밀번호는 코드에 없고, 올바른 비밀번호일 때만 복호화(인증 태그 검증)에 성공함
+    const ENCRYPTED_SEED = {"v":1,"iter":600000,"salt":"B/ONMGJ/d79xp24/zB3VGA==","iv":"j4RXJUOrhuNukJoP","ct":"4r9GN+T4XrjUjTxMkss9Pmu5RCddMEa/gsgXecy+ILxhJ+Oy6v1LBR61su45l6YRMzKLOBQ3tn5rElTBvtRJ+Xu9eqHBm7UTXzqAx0lE5gAZcov9qBQK2myIwctNsy59GaZyUGTH4bZSNV+sdjJJdrThrZKllkkFGsbQHhdmIEjvXFGNlsSqCBYDBNtnekgtnKrtdgk//gkX2Xbzi16zWvBrE6mKubinoTXp7Zp7MzWs8hVubArtCRtJ1b+AG3wJ6J21z+ix5jNCh4IGsJt1YzSHKYQaQ/D6u+ktTxuK97V+U56e0w+4wstlwi4qXkgwiPzQYzSoZK/moWBA/pfJi3s9lxAeca0ZFQ=="};
+    const GATE_KEY = 'family_growth_tracker_unlocked';
+    const GUIDE_KEY = 'family_growth_tracker_guide_seen';
+    const PALETTE = ['#0d9488', '#4f46e5', '#e11d48', '#d97706', '#7c3aed', '#0284c7', '#16a34a'];
+
+    // 질병관리청 2017 소아청소년 성장도표 LMS (월령 0개월부터 1개월 단위, [L, M, S])
+    // 0~35개월은 WHO Growth Standards, 36개월 이상은 국내 자료. 머리둘레는 0~72개월.
+    const LMS_2017 = {
+      height: { M:[[1.0,49.8842,0.038],[1.0,54.7244,0.0356],[1.0,58.4249,0.0342],[1.0,61.4292,0.0333],[1.0,63.886,0.0326],[1.0,65.9026,0.032],[1.0,67.6236,0.0317],[1.0,69.1645,0.0314],[1.0,70.5994,0.0312],[1.0,71.9687,0.0312],[1.0,73.2812,0.0312],[1.0,74.5388,0.0313],[1.0,75.7488,0.0314],[1.0,76.9186,0.0315],[1.0,78.0497,0.0317],[1.0,79.1458,0.032],[1.0,80.2113,0.0322],[1.0,81.2487,0.0325],[1.0,82.2587,0.0328],[1.0,83.2418,0.0331],[1.0,84.1996,0.0334],[1.0,85.1348,0.0338],[1.0,86.0477,0.0341],[1.0,86.941,0.0345],[1.0,87.1161,0.0351],[1.0,87.972,0.0354],[1.0,88.8065,0.0358],[1.0,89.6197,0.0361],[1.0,90.412,0.0364],[1.0,91.1828,0.0367],[1.0,91.9327,0.037],[1.0,92.6631,0.0373],[1.0,93.3753,0.0376],[1.0,94.0711,0.0379],[1.0,94.7532,0.0381],[1.0,95.4236,0.0384],[-1.0915,96.4961,0.0403],[-1.0011,97.0464,0.0403],[-0.9126,97.5965,0.0402],[-0.8262,98.1463,0.0402],[-0.7418,98.6959,0.0402],[-0.6592,99.2452,0.0402],[-0.5827,99.793,0.0401],[-0.5077,100.3406,0.0401],[-0.4343,100.8881,0.0401],[-0.3625,101.4353,0.0401],[-0.2921,101.9824,0.0401],[-0.2232,102.5294,0.04],[-0.1597,103.0749,0.04],[-0.0975,103.6204,0.04],[-0.0364,104.1657,0.04],[0.0234,104.7109,0.0399],[0.0822,105.256,0.0399],[0.1398,105.8009,0.0399],[0.1897,106.344,0.0399],[0.2387,106.8869,0.0399],[0.2868,107.4298,0.0398],[0.3341,107.9726,0.0398],[0.3805,108.5153,0.0398],[0.4261,109.0579,0.0398],[0.4242,109.5896,0.0398],[0.4223,110.1212,0.0399],[0.4205,110.6529,0.0399],[0.4187,111.1846,0.0399],[0.4169,111.7162,0.04],[0.4151,112.2479,0.04],[0.3787,112.7735,0.04],[0.3429,113.299,0.0401],[0.3074,113.8245,0.0401],[0.2724,114.3501,0.0402],[0.2378,114.8756,0.0402],[0.2036,115.401,0.0403],[0.1783,115.9183,0.0403],[0.1533,116.4356,0.0404],[0.1287,116.9528,0.0404],[0.1044,117.4701,0.0405],[0.0805,117.9874,0.0405],[0.0569,118.5047,0.0406],[0.0563,119.0136,0.0406],[0.0557,119.5225,0.0406],[0.0552,120.0314,0.0406],[0.0546,120.5404,0.0406],[0.0541,121.0493,0.0406],[0.0536,121.5582,0.0406],[0.0492,122.0537,0.0406],[0.0448,122.5492,0.0406],[0.0405,123.0447,0.0406],[0.0363,123.5402,0.0406],[0.0321,124.0357,0.0406],[0.028,124.5313,0.0406],[0.0397,125.0114,0.0406],[0.0514,125.4914,0.0405],[0.0628,125.9715,0.0405],[0.0741,126.4515,0.0405],[0.0853,126.9316,0.0405],[0.0964,127.4116,0.0405],[0.1205,127.8793,0.0405],[0.1443,128.3469,0.0404],[0.1679,128.8145,0.0404],[0.1912,129.2821,0.0404],[0.2142,129.7497,0.0404],[0.237,130.2172,0.0404],[0.2339,130.6754,0.0404],[0.2308,131.1336,0.0404],[0.2278,131.5919,0.0404],[0.2248,132.0501,0.0404],[0.2218,132.5084,0.0404],[0.2188,132.9666,0.0404],[0.1885,133.4136,0.0405],[0.1585,133.8606,0.0406],[0.1288,134.3076,0.0406],[0.0994,134.7545,0.0407],[0.0704,135.2014,0.0408],[0.0416,135.6482,0.0409],[0.021,136.1026,0.041],[0.0008,136.5569,0.0411],[-0.0191,137.0113,0.0412],[-0.0386,137.4656,0.0414],[-0.0579,137.9199,0.0415],[-0.0768,138.3742,0.0416],[-0.0752,138.8473,0.0417],[-0.0736,139.3205,0.0419],[-0.072,139.7936,0.042],[-0.0705,140.2667,0.0422],[-0.0689,140.7398,0.0423],[-0.0674,141.213,0.0424],[-0.0489,141.7059,0.0426],[-0.0308,142.1987,0.0428],[-0.0131,142.6916,0.043],[0.0041,143.1844,0.0432],[0.0209,143.6773,0.0434],[0.0373,144.1701,0.0436],[0.0886,144.701,0.0438],[0.1383,145.2319,0.0441],[0.1864,145.7627,0.0443],[0.2331,146.2935,0.0445],[0.2784,146.8242,0.0448],[0.3223,147.3549,0.045],[0.4064,147.9321,0.0453],[0.4882,148.5094,0.0455],[0.5676,149.0866,0.0457],[0.6448,149.6638,0.0459],[0.7199,150.2409,0.0462],[0.7929,150.818,0.0464],[0.8928,151.4223,0.0465],[0.991,152.0268,0.0466],[1.0877,152.6312,0.0467],[1.1829,153.2358,0.0468],[1.2764,153.8404,0.0469],[1.3684,154.445,0.047],[1.458,155.0459,0.0469],[1.5475,155.6468,0.0469],[1.637,156.2477,0.0468],[1.7263,156.8487,0.0467],[1.8155,157.4497,0.0466],[1.9045,158.0507,0.0465],[2.0111,158.6245,0.0463],[2.1194,159.1984,0.046],[2.2294,159.7724,0.0457],[2.341,160.3465,0.0454],[2.4544,160.9207,0.0452],[2.5694,161.4949,0.0449],[2.6754,162.0038,0.0445],[2.7844,162.5128,0.044],[2.8966,163.0218,0.0436],[3.0121,163.5308,0.0431],[3.1309,164.0398,0.0427],[3.2531,164.5488,0.0423],[3.3119,164.965,0.0417],[3.3725,165.3813,0.0412],[3.4351,165.7975,0.0407],[3.4998,166.2138,0.0402],[3.5666,166.6301,0.0397],[3.6357,167.0464,0.0392],[3.6315,167.3647,0.0388],[3.6262,167.6831,0.0384],[3.6198,168.0013,0.0379],[3.6121,168.3195,0.0375],[3.6031,168.6377,0.037],[3.5927,168.9558,0.0366],[3.5208,169.1812,0.0363],[3.4457,169.4066,0.036],[3.3672,169.6319,0.0357],[3.2853,169.8571,0.0353],[3.1997,170.0824,0.035],[3.1104,170.3076,0.0347],[2.9809,170.4684,0.0345],[2.8483,170.6294,0.0342],[2.7127,170.7906,0.034],[2.574,170.952,0.0338],[2.4321,171.1137,0.0335],[2.2872,171.2756,0.0333],[2.154,171.3949,0.0332],[2.0196,171.5145,0.033],[1.8841,171.6344,0.0328],[1.7474,171.7546,0.0327],[1.6096,171.8752,0.0325],[1.4707,171.996,0.0324],[1.3966,172.0897,0.0323],[1.3226,172.1836,0.0323],[1.2488,172.2775,0.0322],[1.1751,172.3716,0.0322],[1.1016,172.4658,0.0321],[1.0282,172.56,0.0321],[0.9751,172.6404,0.0321],[0.9218,172.7207,0.0321],[0.8685,172.8009,0.0321],[0.815,172.8812,0.0321],[0.7614,172.9614,0.0321],[0.7077,173.0416,0.0321],[0.6595,173.1222,0.0321],[0.611,173.2027,0.0321],[0.5623,173.2832,0.0321],[0.5134,173.3636,0.032],[0.4642,173.444,0.032],[0.4148,173.5244,0.032],[0.3638,173.6037,0.032],[0.3126,173.683,0.032],[0.2611,173.7622,0.032],[0.2094,173.8413,0.032],[0.1573,173.9204,0.032],[0.105,173.9995,0.032],[0.0449,174.0764,0.032],[-0.0155,174.1532,0.032],[-0.0764,174.23,0.032],[-0.1377,174.3067,0.0319],[-0.1994,174.3833,0.0319],[-0.2615,174.4598,0.0319]], F:[[1.0,49.1477,0.0379],[1.0,53.6872,0.0364],[1.0,57.0673,0.0357],[1.0,59.8029,0.0352],[1.0,62.0899,0.0349],[1.0,64.0301,0.0346],[1.0,65.7311,0.0345],[1.0,67.2873,0.0344],[1.0,68.7498,0.0344],[1.0,70.1435,0.0344],[1.0,71.4818,0.0345],[1.0,72.771,0.0346],[1.0,74.015,0.0348],[1.0,75.2176,0.035],[1.0,76.3817,0.0351],[1.0,77.5099,0.0353],[1.0,78.6055,0.0356],[1.0,79.671,0.0358],[1.0,80.7079,0.036],[1.0,81.7182,0.0362],[1.0,82.7036,0.0364],[1.0,83.6654,0.0367],[1.0,84.604,0.0369],[1.0,85.5202,0.0371],[1.0,85.7153,0.0376],[1.0,86.5904,0.0379],[1.0,87.4462,0.0381],[1.0,88.283,0.0383],[1.0,89.1004,0.0385],[1.0,89.8991,0.0387],[1.0,90.6797,0.0389],[1.0,91.443,0.0391],[1.0,92.1906,0.0393],[1.0,92.9239,0.0395],[1.0,93.6444,0.0397],[1.0,94.3533,0.0399],[0.5472,95.4078,0.0413],[0.4997,95.9472,0.0412],[0.4525,96.4867,0.0411],[0.4056,97.0262,0.041],[0.359,97.5658,0.0409],[0.3126,98.1054,0.0408],[0.2825,98.6465,0.0407],[0.2526,99.1877,0.0406],[0.2229,99.7288,0.0405],[0.1934,100.27,0.0404],[0.164,100.8113,0.0403],[0.1348,101.3525,0.0402],[0.1129,101.8943,0.0401],[0.0912,102.4361,0.04],[0.0695,102.9779,0.0399],[0.048,103.5197,0.0398],[0.0267,104.0616,0.0397],[0.0054,104.6034,0.0396],[-0.0216,105.1425,0.0395],[-0.0484,105.6816,0.0395],[-0.0751,106.2208,0.0394],[-0.1016,106.76,0.0393],[-0.128,107.2992,0.0392],[-0.1543,107.8384,0.0391],[-0.1404,108.3714,0.039],[-0.1266,108.9045,0.039],[-0.113,109.4375,0.0389],[-0.0994,109.9706,0.0389],[-0.086,110.5036,0.0388],[-0.0726,111.0366,0.0388],[-0.0272,111.5656,0.0388],[0.0175,112.0946,0.0388],[0.0614,112.6235,0.0388],[0.1047,113.1523,0.0388],[0.1472,113.6811,0.0388],[0.1891,114.2098,0.0388],[0.2115,114.7289,0.0388],[0.2335,115.2479,0.0388],[0.255,115.767,0.0389],[0.2762,116.286,0.0389],[0.297,116.805,0.039],[0.3174,117.324,0.039],[0.2769,117.8257,0.0391],[0.2373,118.3274,0.0391],[0.1986,118.8292,0.0392],[0.1606,119.331,0.0393],[0.1235,119.8329,0.0394],[0.0872,120.3348,0.0394],[0.0163,120.8229,0.0396],[-0.0528,121.311,0.0397],[-0.1201,121.7993,0.0398],[-0.1857,122.2876,0.0399],[-0.2496,122.7761,0.04],[-0.3119,123.2646,0.0401],[-0.3571,123.7505,0.0402],[-0.4012,124.2364,0.0404],[-0.4442,124.7224,0.0405],[-0.4862,125.2084,0.0406],[-0.5271,125.6944,0.0407],[-0.567,126.1805,0.0408],[-0.5993,126.6703,0.041],[-0.6308,127.1601,0.0411],[-0.6616,127.65,0.0412],[-0.6918,128.1399,0.0413],[-0.7213,128.6297,0.0414],[-0.7502,129.1197,0.0415],[-0.779,129.6197,0.0416],[-0.807,130.1199,0.0417],[-0.8342,130.62,0.0418],[-0.8608,131.1202,0.042],[-0.8868,131.6204,0.0421],[-0.9121,132.1207,0.0422],[-0.8812,132.6442,0.0423],[-0.851,133.1677,0.0425],[-0.8214,133.6912,0.0426],[-0.7924,134.2147,0.0428],[-0.764,134.7382,0.0429],[-0.7362,135.2617,0.043],[-0.6545,135.8116,0.0432],[-0.574,136.3617,0.0433],[-0.4946,136.9119,0.0434],[-0.4162,137.4622,0.0435],[-0.3389,138.0126,0.0436],[-0.2627,138.5631,0.0438],[-0.1573,139.1218,0.0438],[-0.0528,139.6805,0.0439],[0.0509,140.2395,0.0439],[0.1538,140.7986,0.044],[0.2558,141.3578,0.044],[0.3569,141.9172,0.0441],[0.4653,142.4689,0.044],[0.5738,143.0207,0.044],[0.6821,143.5726,0.0439],[0.7904,144.1246,0.0438],[0.8986,144.6765,0.0438],[1.0066,145.2285,0.0437],[1.1242,145.7568,0.0435],[1.2433,146.2852,0.0433],[1.3638,146.8136,0.0431],[1.4857,147.3421,0.0429],[1.609,147.8706,0.0427],[1.7336,148.399,0.0425],[1.8239,148.8746,0.0421],[1.9161,149.3501,0.0418],[2.0103,149.8256,0.0415],[2.1065,150.3011,0.0412],[2.2047,150.7766,0.0409],[2.3049,151.2521,0.0406],[2.3447,151.6571,0.0402],[2.3855,152.0621,0.0399],[2.4272,152.4672,0.0395],[2.4699,152.8722,0.0392],[2.5136,153.2772,0.0388],[2.5584,153.6821,0.0385],[2.5648,154.0138,0.0382],[2.5712,154.3455,0.0378],[2.5775,154.6772,0.0375],[2.5837,155.0089,0.0372],[2.5899,155.3405,0.0368],[2.5959,155.6722,0.0365],[2.5607,155.9198,0.0362],[2.5239,156.1672,0.036],[2.4856,156.4146,0.0357],[2.4458,156.6619,0.0355],[2.4042,156.9091,0.0352],[2.3609,157.1562,0.035],[2.3149,157.3292,0.0348],[2.2677,157.5021,0.0346],[2.2195,157.675,0.0345],[2.1701,157.8478,0.0343],[2.1196,158.0205,0.0342],[2.0679,158.1932,0.034],[2.0549,158.3159,0.0339],[2.0417,158.4387,0.0338],[2.0284,158.5614,0.0337],[2.015,158.6842,0.0336],[2.0014,158.8069,0.0335],[1.9877,158.9297,0.0335],[1.967,159.0139,0.0334],[1.9462,159.0981,0.0333],[1.9254,159.1823,0.0332],[1.9045,159.2666,0.0332],[1.8835,159.3508,0.0331],[1.8625,159.4351,0.033],[1.79,159.4917,0.033],[1.7178,159.5483,0.033],[1.6457,159.6051,0.0329],[1.5739,159.6619,0.0329],[1.5022,159.7189,0.0328],[1.4308,159.776,0.0328],[1.3515,159.8149,0.0328],[1.2721,159.8539,0.0327],[1.1928,159.893,0.0327],[1.1134,159.9321,0.0326],[1.034,159.9714,0.0326],[0.9547,160.0107,0.0325],[0.8678,160.0286,0.0325],[0.7803,160.0465,0.0324],[0.6921,160.0644,0.0323],[0.6032,160.0823,0.0322],[0.5137,160.1002,0.0322],[0.4236,160.1182,0.0321],[0.332,160.1342,0.032],[0.2396,160.1502,0.032],[0.1464,160.1661,0.0319],[0.0522,160.1821,0.0318],[-0.0428,160.198,0.0317],[-0.1387,160.214,0.0317],[-0.164,160.2483,0.0316],[-0.1896,160.2827,0.0316],[-0.2154,160.317,0.0315],[-0.2414,160.3514,0.0315],[-0.2675,160.3857,0.0314],[-0.294,160.42,0.0314],[-0.311,160.4524,0.0313],[-0.3282,160.4847,0.0313],[-0.3456,160.5171,0.0313],[-0.3631,160.5494,0.0312],[-0.3808,160.5817,0.0312],[-0.3985,160.614,0.0311],[-0.4107,160.6484,0.0311],[-0.4229,160.6827,0.031],[-0.4352,160.7171,0.031],[-0.4476,160.7514,0.031],[-0.4601,160.7857,0.0309],[-0.4727,160.82,0.0309],[-0.4804,160.8591,0.0309],[-0.4881,160.8981,0.0308],[-0.4959,160.9372,0.0308],[-0.5037,160.9762,0.0307],[-0.5116,161.0153,0.0307],[-0.5195,161.0543,0.0307]] },
+      weight: { M:[[0.3487,3.3464,0.146],[0.2297,4.4709,0.134],[0.197,5.5675,0.1239],[0.1738,6.3762,0.1173],[0.1553,7.0023,0.1132],[0.1395,7.5105,0.1108],[0.1257,7.934,0.1096],[0.1134,8.297,0.109],[0.1021,8.6151,0.1088],[0.0917,8.9014,0.1088],[0.082,9.1649,0.1089],[0.073,9.4122,0.1091],[0.0644,9.6479,0.1093],[0.0563,9.8749,0.1095],[0.0487,10.0953,0.1098],[0.0413,10.3108,0.1101],[0.0343,10.5228,0.1104],[0.0275,10.7319,0.1108],[0.0211,10.9385,0.1112],[0.0148,11.143,0.1116],[0.0087,11.3462,0.1121],[0.0029,11.5486,0.1126],[-0.0028,11.7504,0.1131],[-0.0083,11.9514,0.1137],[-0.0137,12.1515,0.1143],[-0.0189,12.3502,0.1149],[-0.024,12.5466,0.1154],[-0.0289,12.7401,0.116],[-0.0337,12.9303,0.1166],[-0.0385,13.1169,0.1172],[-0.0431,13.3,0.1178],[-0.0476,13.4798,0.1184],[-0.052,13.6567,0.119],[-0.0564,13.8309,0.1195],[-0.0606,14.0031,0.1201],[-0.0648,14.1736,0.1206],[0.0567,14.7381,0.0969],[-0.0147,14.911,0.0981],[-0.0804,15.0839,0.0993],[-0.1409,15.2569,0.1005],[-0.1966,15.4299,0.1016],[-0.248,15.603,0.1027],[-0.299,15.7775,0.1038],[-0.3461,15.9521,0.1049],[-0.3895,16.1268,0.106],[-0.4297,16.3015,0.107],[-0.4669,16.4763,0.108],[-0.5013,16.6512,0.1089],[-0.5361,16.8276,0.1099],[-0.5684,17.0041,0.1108],[-0.5983,17.1807,0.1118],[-0.6261,17.3573,0.1127],[-0.6518,17.534,0.1136],[-0.6758,17.7108,0.1144],[-0.6998,17.8888,0.1153],[-0.7222,18.067,0.1161],[-0.743,18.2452,0.117],[-0.7623,18.4235,0.1178],[-0.7803,18.6018,0.1186],[-0.7971,18.7802,0.1194],[-0.8162,18.9625,0.1202],[-0.8339,19.1449,0.1211],[-0.8503,19.3274,0.1219],[-0.8655,19.51,0.1227],[-0.8797,19.6926,0.1235],[-0.893,19.8753,0.1242],[-0.9106,20.0814,0.1254],[-0.9264,20.2877,0.1265],[-0.9407,20.4941,0.1275],[-0.9536,20.7007,0.1286],[-0.9653,20.9073,0.1296],[-0.9757,21.1141,0.1306],[-0.9753,21.3417,0.1318],[-0.9743,21.5693,0.133],[-0.973,21.797,0.1342],[-0.9714,22.0247,0.1353],[-0.9694,22.2524,0.1364],[-0.9672,22.4802,0.1375],[-0.9576,22.7267,0.1388],[-0.9481,22.9732,0.14],[-0.9388,23.2196,0.1412],[-0.9298,23.4661,0.1424],[-0.921,23.7126,0.1435],[-0.9124,23.9591,0.1447],[-0.8993,24.2214,0.146],[-0.8867,24.4837,0.1474],[-0.8745,24.7461,0.1486],[-0.8628,25.0084,0.1499],[-0.8514,25.2707,0.1511],[-0.8404,25.5329,0.1524],[-0.8208,25.8155,0.1537],[-0.802,26.0979,0.155],[-0.7841,26.3804,0.1563],[-0.7669,26.6629,0.1576],[-0.7503,26.9453,0.1588],[-0.7344,27.2277,0.16],[-0.7076,27.5321,0.1613],[-0.682,27.8365,0.1625],[-0.6574,28.1409,0.1638],[-0.6339,28.4453,0.165],[-0.6113,28.7497,0.1661],[-0.5896,29.054,0.1673],[-0.5621,29.3761,0.1685],[-0.5357,29.6982,0.1698],[-0.5103,30.0203,0.171],[-0.486,30.3424,0.1721],[-0.4627,30.6645,0.1733],[-0.4402,30.9867,0.1744],[-0.416,31.3251,0.1756],[-0.3928,31.6635,0.1768],[-0.3705,32.0019,0.1779],[-0.3491,32.3404,0.179],[-0.3284,32.6788,0.1801],[-0.3085,33.0173,0.1812],[-0.2869,33.3742,0.1823],[-0.2661,33.7312,0.1833],[-0.2461,34.0882,0.1844],[-0.2267,34.4452,0.1854],[-0.2081,34.8022,0.1864],[-0.1902,35.1592,0.1873],[-0.17,35.5349,0.1882],[-0.1505,35.9105,0.189],[-0.1317,36.2862,0.1899],[-0.1134,36.6619,0.1907],[-0.0958,37.0376,0.1914],[-0.0788,37.4134,0.1922],[-0.0612,37.8103,0.1929],[-0.0441,38.2074,0.1936],[-0.0275,38.6045,0.1942],[-0.0113,39.0017,0.1949],[0.0043,39.3989,0.1955],[0.0195,39.7961,0.1961],[0.0333,40.2146,0.1966],[0.0467,40.6331,0.1971],[0.0599,41.0518,0.1976],[0.0726,41.4706,0.1981],[0.0851,41.8894,0.1986],[0.0973,42.3083,0.1991],[0.1071,42.7515,0.1992],[0.1168,43.1947,0.1994],[0.1263,43.638,0.1996],[0.1356,44.0813,0.1997],[0.1448,44.5248,0.1999],[0.1538,44.9684,0.2],[0.1618,45.4253,0.1998],[0.1698,45.8824,0.1995],[0.1777,46.3396,0.1993],[0.1855,46.7968,0.1991],[0.1932,47.2542,0.1988],[0.2009,47.7116,0.1986],[0.2081,48.1693,0.198],[0.2154,48.6271,0.1974],[0.2226,49.085,0.1969],[0.2299,49.5431,0.1963],[0.2372,50.0012,0.1957],[0.2445,50.4595,0.1952],[0.2503,50.9021,0.1942],[0.2562,51.3448,0.1932],[0.2622,51.7875,0.1923],[0.2683,52.2304,0.1914],[0.2745,52.6733,0.1904],[0.2808,53.1164,0.1895],[0.2841,53.5329,0.1882],[0.2876,53.9495,0.1869],[0.2911,54.366,0.1856],[0.2948,54.7826,0.1843],[0.2986,55.1993,0.183],[0.3026,55.6159,0.1818],[0.3023,55.9927,0.1802],[0.302,56.3694,0.1787],[0.3019,56.7462,0.1772],[0.3019,57.1229,0.1757],[0.3019,57.4995,0.1742],[0.3021,57.8762,0.1727],[0.2993,58.2029,0.1711],[0.2965,58.5296,0.1696],[0.2938,58.8563,0.168],[0.2911,59.1829,0.1665],[0.2885,59.5096,0.165],[0.2859,59.8362,0.1635],[0.2818,60.1106,0.162],[0.2777,60.385,0.1606],[0.2736,60.6594,0.1591],[0.2695,60.9338,0.1577],[0.2654,61.2081,0.1563],[0.2613,61.4825,0.1549],[0.2514,61.7129,0.1537],[0.2412,61.9434,0.1525],[0.231,62.1739,0.1513],[0.2207,62.4045,0.1501],[0.2102,62.6351,0.1489],[0.1996,62.8658,0.1477],[0.1829,63.055,0.1468],[0.166,63.2442,0.1459],[0.1489,63.4335,0.145],[0.1316,63.6229,0.1441],[0.1141,63.8123,0.1432],[0.0964,64.0018,0.1424],[0.0862,64.1526,0.1418],[0.0759,64.3033,0.1413],[0.0655,64.4539,0.1407],[0.055,64.6045,0.1402],[0.0444,64.7551,0.1397],[0.0337,64.9057,0.1391],[0.0282,65.0469,0.1387],[0.0226,65.188,0.1382],[0.0169,65.3291,0.1377],[0.0113,65.4702,0.1373],[0.0055,65.6113,0.1368],[-0.0003,65.7523,0.1364],[-0.0068,65.8907,0.1359],[-0.0134,66.0291,0.1355],[-0.02,66.1674,0.1351],[-0.0267,66.3057,0.1346],[-0.0335,66.4439,0.1342],[-0.0403,66.5821,0.1338],[-0.0469,66.7186,0.1334],[-0.0535,66.8551,0.133],[-0.0602,66.9915,0.1326],[-0.0669,67.1278,0.1322],[-0.0738,67.2641,0.1318],[-0.0807,67.4004,0.1314],[-0.0859,67.5362,0.1311],[-0.0911,67.6719,0.1307],[-0.0965,67.8077,0.1303],[-0.1018,67.9434,0.1299],[-0.1072,68.079,0.1296],[-0.1127,68.2146,0.1292]], F:[[0.3809,3.2322,0.1417],[0.1714,4.1873,0.1372],[0.0962,5.1282,0.13],[0.0402,5.8458,0.1262],[-0.005,6.4237,0.124],[-0.043,6.8985,0.1227],[-0.0756,7.297,0.122],[-0.1039,7.6422,0.1218],[-0.1288,7.9487,0.1218],[-0.1507,8.2254,0.122],[-0.17,8.48,0.1222],[-0.1872,8.7192,0.1225],[-0.2024,8.9481,0.1227],[-0.2158,9.1699,0.1228],[-0.2278,9.387,0.1229],[-0.2384,9.6008,0.123],[-0.2478,9.8124,0.123],[-0.2562,10.0226,0.1231],[-0.2637,10.2315,0.1231],[-0.2703,10.4393,0.1232],[-0.2762,10.6464,0.1232],[-0.2815,10.8534,0.1234],[-0.2862,11.0608,0.1235],[-0.2903,11.2688,0.1237],[-0.2941,11.4775,0.1239],[-0.2975,11.6864,0.1241],[-0.3005,11.8947,0.1244],[-0.3032,12.1015,0.1247],[-0.3057,12.3059,0.1251],[-0.308,12.5073,0.1255],[-0.3101,12.7055,0.1259],[-0.312,12.9006,0.1263],[-0.3138,13.093,0.1268],[-0.3155,13.2837,0.1274],[-0.3171,13.4731,0.1279],[-0.3186,13.6618,0.1286],[0.5656,14.1998,0.0991],[0.4441,14.3701,0.1004],[0.3317,14.5405,0.1017],[0.2276,14.7108,0.103],[0.1312,14.8813,0.1042],[0.0419,15.0518,0.1053],[-0.0428,15.2236,0.1064],[-0.1212,15.3956,0.1075],[-0.1938,15.5676,0.1085],[-0.2611,15.7399,0.1095],[-0.3236,15.9123,0.1105],[-0.3816,16.0848,0.1114],[-0.4372,16.2585,0.1124],[-0.4888,16.4324,0.1133],[-0.5367,16.6064,0.1142],[-0.5812,16.7806,0.115],[-0.6227,16.9549,0.1159],[-0.6613,17.1294,0.1167],[-0.6987,17.3046,0.1175],[-0.7335,17.48,0.1183],[-0.766,17.6555,0.119],[-0.7962,17.8311,0.1198],[-0.8245,18.0069,0.1205],[-0.8509,18.1827,0.1212],[-0.876,18.3616,0.122],[-0.8993,18.5405,0.1228],[-0.921,18.7196,0.1236],[-0.9412,18.8988,0.1243],[-0.96,19.078,0.125],[-0.9776,19.2574,0.1257],[-0.984,19.4555,0.127],[-0.9894,19.6537,0.1281],[-0.9941,19.8519,0.1293],[-0.9981,20.0502,0.1304],[-1.0014,20.2485,0.1315],[-1.0041,20.4468,0.1326],[-0.9954,20.6619,0.134],[-0.9868,20.8769,0.1353],[-0.9784,21.092,0.1367],[-0.97,21.3071,0.138],[-0.9618,21.5221,0.1392],[-0.9537,21.7372,0.1405],[-0.9411,21.9702,0.1418],[-0.9288,22.2032,0.1432],[-0.9169,22.4363,0.1445],[-0.9054,22.6693,0.1458],[-0.8942,22.9023,0.1471],[-0.8833,23.1353,0.1484],[-0.8685,23.387,0.1497],[-0.8541,23.6386,0.1511],[-0.8403,23.8903,0.1524],[-0.8271,24.1419,0.1536],[-0.8142,24.3935,0.1549],[-0.8019,24.6451,0.1561],[-0.7852,24.9161,0.1574],[-0.7693,25.1871,0.1586],[-0.7539,25.4581,0.1598],[-0.7392,25.7291,0.1609],[-0.725,26.0001,0.1621],[-0.7114,26.271,0.1632],[-0.6971,26.5602,0.1643],[-0.6834,26.8493,0.1654],[-0.6702,27.1385,0.1665],[-0.6574,27.4276,0.1675],[-0.6451,27.7167,0.1685],[-0.6333,28.0058,0.1695],[-0.6214,28.3163,0.1705],[-0.6098,28.6269,0.1714],[-0.5987,28.9374,0.1723],[-0.5879,29.248,0.1732],[-0.5775,29.5585,0.1741],[-0.5675,29.869,0.1749],[-0.5521,30.2033,0.1758],[-0.5373,30.5375,0.1766],[-0.5229,30.8718,0.1774],[-0.509,31.2061,0.1782],[-0.4956,31.5404,0.179],[-0.4825,31.8748,0.1798],[-0.4623,32.2323,0.1806],[-0.4427,32.59,0.1815],[-0.4237,32.9478,0.1823],[-0.4052,33.3056,0.1831],[-0.3874,33.6636,0.1838],[-0.37,34.0216,0.1846],[-0.3496,34.4014,0.1852],[-0.3297,34.7815,0.1858],[-0.3103,35.1617,0.1864],[-0.2914,35.5421,0.1869],[-0.2729,35.9226,0.1875],[-0.2548,36.3033,0.188],[-0.2377,36.7011,0.1882],[-0.2209,37.0992,0.1883],[-0.2043,37.4974,0.1884],[-0.188,37.8958,0.1885],[-0.1719,38.2944,0.1886],[-0.156,38.6931,0.1887],[-0.1419,39.0908,0.1884],[-0.1278,39.4887,0.1881],[-0.1138,39.8868,0.1878],[-0.0998,40.2851,0.1875],[-0.0859,40.6835,0.1872],[-0.072,41.0821,0.1869],[-0.0641,41.4657,0.1862],[-0.0562,41.8495,0.1855],[-0.0481,42.2333,0.1848],[-0.04,42.6173,0.1842],[-0.0318,43.0013,0.1835],[-0.0235,43.3855,0.1829],[-0.0241,43.74,0.1818],[-0.0246,44.0946,0.1808],[-0.0251,44.4491,0.1798],[-0.0255,44.8037,0.1788],[-0.0258,45.1584,0.1778],[-0.026,45.513,0.1769],[-0.0326,45.8261,0.1756],[-0.0391,46.1391,0.1743],[-0.0457,46.4522,0.173],[-0.0523,46.7652,0.1717],[-0.0589,47.0782,0.1705],[-0.0655,47.3912,0.1693],[-0.0745,47.6564,0.1679],[-0.0837,47.9216,0.1666],[-0.0929,48.1868,0.1653],[-0.1021,48.4519,0.164],[-0.1115,48.7171,0.1627],[-0.1208,48.9822,0.1614],[-0.129,49.2069,0.1603],[-0.1372,49.4315,0.1591],[-0.1455,49.6562,0.158],[-0.1538,49.8809,0.1568],[-0.1621,50.1055,0.1557],[-0.1705,50.3302,0.1546],[-0.1734,50.5233,0.1536],[-0.1763,50.7164,0.1525],[-0.1791,50.9095,0.1515],[-0.1819,51.1026,0.1505],[-0.1846,51.2957,0.1495],[-0.1873,51.4888,0.1485],[-0.1869,51.6479,0.1476],[-0.1865,51.807,0.1467],[-0.186,51.966,0.1458],[-0.1854,52.125,0.1449],[-0.1847,52.284,0.144],[-0.1839,52.443,0.1431],[-0.1846,52.5631,0.1424],[-0.1852,52.6832,0.1417],[-0.1857,52.8033,0.1409],[-0.1862,52.9233,0.1402],[-0.1867,53.0434,0.1395],[-0.1871,53.1634,0.1388],[-0.1901,53.2482,0.1382],[-0.193,53.3331,0.1377],[-0.196,53.4179,0.1371],[-0.199,53.5027,0.1366],[-0.2019,53.5875,0.1361],[-0.2049,53.6723,0.1355],[-0.21,53.7253,0.1351],[-0.2151,53.7783,0.1346],[-0.2202,53.8313,0.1342],[-0.2253,53.8843,0.1338],[-0.2305,53.9373,0.1334],[-0.2357,53.9903,0.1329],[-0.2499,54.0055,0.1326],[-0.2643,54.0208,0.1323],[-0.2788,54.036,0.1319],[-0.2934,54.0512,0.1316],[-0.3081,54.0663,0.1312],[-0.323,54.0815,0.1309],[-0.3423,54.0797,0.1306],[-0.3619,54.0778,0.1303],[-0.3816,54.0759,0.13],[-0.4016,54.0739,0.1298],[-0.4217,54.0719,0.1295],[-0.4421,54.0698,0.1292],[-0.4627,54.0634,0.1289],[-0.4836,54.057,0.1286],[-0.5046,54.0505,0.1284],[-0.5259,54.0439,0.1281],[-0.5474,54.0373,0.1278],[-0.5691,54.0306,0.1275],[-0.5908,54.0217,0.1273],[-0.6128,54.0126,0.127],[-0.6351,54.0036,0.1267],[-0.6575,53.9944,0.1264],[-0.6801,53.9852,0.1261],[-0.703,53.976,0.1258],[-0.7262,53.9649,0.1256],[-0.7497,53.9539,0.1253],[-0.7734,53.9427,0.125],[-0.7973,53.9315,0.1247],[-0.8215,53.9203,0.1244],[-0.8458,53.909,0.1241]] },
+      head: { M:[[1.0,34.4618,0.0369],[1.0,37.2759,0.0313],[1.0,39.1285,0.03],[1.0,40.5135,0.0292],[1.0,41.6317,0.0287],[1.0,42.5576,0.0284],[1.0,43.3306,0.0282],[1.0,43.9803,0.028],[1.0,44.53,0.028],[1.0,44.9998,0.0279],[1.0,45.4051,0.0279],[1.0,45.7573,0.0279],[1.0,46.0661,0.0279],[1.0,46.3395,0.0279],[1.0,46.5844,0.0279],[1.0,46.806,0.0279],[1.0,47.0088,0.028],[1.0,47.1962,0.028],[1.0,47.3711,0.028],[1.0,47.5357,0.028],[1.0,47.6919,0.0281],[1.0,47.8408,0.0281],[1.0,47.9833,0.0281],[1.0,48.1201,0.0282],[1.0,48.2515,0.0282],[1.0,48.3777,0.0283],[1.0,48.4989,0.0283],[1.0,48.6151,0.0283],[1.0,48.7264,0.0284],[1.0,48.8331,0.0284],[1.0,48.9351,0.0285],[1.0,49.0327,0.0285],[1.0,49.126,0.0286],[1.0,49.2153,0.0286],[1.0,49.3007,0.0286],[1.0,49.3826,0.0287],[2.6606,49.8263,0.0321],[2.5227,49.89,0.0317],[2.3873,49.9542,0.0314],[2.2545,50.019,0.031],[2.1241,50.0842,0.0306],[1.9959,50.1499,0.0303],[1.8796,50.2081,0.03],[1.7645,50.2665,0.0297],[1.6508,50.3253,0.0294],[1.5382,50.3843,0.0292],[1.3446,50.4352,0.029],[1.1511,50.4863,0.0288],[0.9577,50.5376,0.0287],[0.7644,50.5892,0.0285],[0.5712,50.6409,0.0283],[0.3363,50.687,0.0282],[0.1,50.7331,0.0281],[-0.1374,50.7793,0.0281],[-0.376,50.8255,0.028],[-0.4655,50.8738,0.0279],[-0.5556,50.922,0.0279],[-0.646,50.9703,0.0279],[-0.7368,51.0185,0.0278],[-0.828,51.0667,0.0278],[-0.7259,51.114,0.0278],[-0.6237,51.1612,0.0278],[-0.5214,51.2084,0.0278],[-0.4189,51.2557,0.0278],[-0.295,51.3024,0.0278],[-0.1709,51.3491,0.0278],[-0.0465,51.3959,0.0278],[0.0779,51.4426,0.0278],[0.2026,51.4894,0.0278],[0.3581,51.5362,0.0278],[0.5139,51.583,0.0278],[0.6699,51.6297,0.0278],[0.8262,51.6765,0.0278]], F:[[1.0,33.8787,0.035],[1.0,36.5463,0.0321],[1.0,38.2521,0.0317],[1.0,39.5328,0.0314],[1.0,40.5817,0.0312],[1.0,41.459,0.031],[1.0,42.1995,0.0309],[1.0,42.829,0.0308],[1.0,43.3671,0.0306],[1.0,43.83,0.0305],[1.0,44.2319,0.0304],[1.0,44.5844,0.0304],[1.0,44.8965,0.0303],[1.0,45.1752,0.0302],[1.0,45.4265,0.0301],[1.0,45.6551,0.0301],[1.0,45.865,0.03],[1.0,46.0598,0.0299],[1.0,46.2424,0.0299],[1.0,46.4152,0.0298],[1.0,46.5801,0.0298],[1.0,46.7384,0.0297],[1.0,46.8913,0.0297],[1.0,47.0391,0.0296],[1.0,47.1822,0.0296],[1.0,47.3204,0.0295],[1.0,47.4536,0.0295],[1.0,47.5817,0.0295],[1.0,47.7045,0.0294],[1.0,47.8219,0.0294],[1.0,47.934,0.0293],[1.0,48.041,0.0293],[1.0,48.1432,0.0293],[1.0,48.2408,0.0292],[1.0,48.3343,0.0292],[1.0,48.4239,0.0292],[0.9102,48.8484,0.0316],[0.8051,48.9187,0.0314],[0.6983,48.989,0.0312],[0.5898,49.0593,0.031],[0.4796,49.1297,0.0308],[0.3676,49.2002,0.0306],[0.3414,49.2609,0.0305],[0.3151,49.3216,0.0303],[0.2884,49.3824,0.0302],[0.2617,49.4432,0.03],[0.2532,49.4984,0.0299],[0.2446,49.5536,0.0297],[0.2361,49.6089,0.0296],[0.2275,49.6641,0.0294],[0.2189,49.7194,0.0293],[0.2743,49.7733,0.0291],[0.3298,49.8273,0.0289],[0.3855,49.8812,0.0288],[0.4413,49.935,0.0286],[0.3505,49.9864,0.0285],[0.2603,50.0379,0.0283],[0.1707,50.0895,0.0282],[0.0817,50.1412,0.028],[-0.0066,50.193,0.0279],[-0.1328,50.2441,0.0278],[-0.2573,50.2954,0.0278],[-0.3801,50.3468,0.0277],[-0.5013,50.3982,0.0277],[-0.622,50.4493,0.0276],[-0.7409,50.5005,0.0276],[-0.8581,50.5518,0.0275],[-0.9736,50.6031,0.0275],[-1.0875,50.6546,0.0275],[-1.209,50.706,0.0274],[-1.3285,50.7575,0.0274],[-1.4463,50.8091,0.0274],[-1.5622,50.8608,0.0273]] }
+    };
+    // 성장도표에서 쓰는 표준 백분위선 (z 값)
+    const STD_LINES = [
+      { p: 3, z: -1.880794, label: '표준 3%', tag: '3%' },
+      { p: 15, z: -1.036433, label: '표준 15%', tag: '' },
+      { p: 50, z: 0, label: '표준 50%(중앙값)', tag: '50%' },
+      { p: 85, z: 1.036433, label: '표준 85%', tag: '' },
+      { p: 97, z: 1.880794, label: '표준 97%', tag: '97%' }
+    ];
+
+    // 국민건강보험공단 영유아 건강검진 8회 + 구강검진 4회
+    // minD/maxD: 생후 일수 기준, minM/maxM: 만 개월 기준(maxM 개월이 끝날 때까지 포함)
+    const NATIONAL_CHECKUPS = [
+      { id: 'chk1', title: '1차 영유아 건강검진', period: '생후 14~35일', minD: 14, maxD: 35 },
+      { id: 'chk2', title: '2차 영유아 건강검진', period: '생후 4~6개월', minM: 4, maxM: 6 },
+      { id: 'chk3', title: '3차 영유아 건강검진', period: '생후 9~12개월', minM: 9, maxM: 12 },
+      { id: 'chk4', title: '4차 영유아 건강검진', period: '생후 18~24개월', minM: 18, maxM: 24 },
+      { id: 'oral1', title: '1차 영유아 구강검진', period: '생후 18~29개월', minM: 18, maxM: 29 },
+      { id: 'chk5', title: '5차 영유아 건강검진', period: '생후 30~36개월', minM: 30, maxM: 36 },
+      { id: 'oral2', title: '2차 영유아 구강검진', period: '생후 30~41개월', minM: 30, maxM: 41 },
+      { id: 'chk6', title: '6차 영유아 건강검진', period: '생후 42~48개월', minM: 42, maxM: 48 },
+      { id: 'oral3', title: '3차 영유아 구강검진', period: '생후 42~53개월', minM: 42, maxM: 53 },
+      { id: 'chk7', title: '7차 영유아 건강검진', period: '생후 54~60개월', minM: 54, maxM: 60 },
+      { id: 'oral4', title: '4차 영유아 구강검진', period: '생후 54~65개월', minM: 54, maxM: 65 },
+      { id: 'chk8', title: '8차 영유아 건강검진', period: '생후 66~71개월', minM: 66, maxM: 71 }
+    ];
+
+    // 질병관리청 표준예방접종일정 기준 (접종 시기별 묶음)
+    const NATIONAL_VACCINES = [
+      { id: 'vac_hepb1', title: 'B형간염 1차', period: '출생 직후', minD: 0, maxD: 7 },
+      { id: 'vac_bcg', title: '결핵 BCG (피내용)', period: '생후 4주 이내', minD: 0, maxD: 28 },
+      { id: 'vac_hepb2', title: 'B형간염 2차', period: '생후 1개월', minM: 1, maxM: 1 },
+      { id: 'vac_2m', title: '2개월 (DTaP·폴리오·Hib·폐렴구균·로타 1차)', period: '생후 2개월', minM: 2, maxM: 2 },
+      { id: 'vac_4m', title: '4개월 (DTaP·폴리오·Hib·폐렴구균·로타 2차)', period: '생후 4개월', minM: 4, maxM: 4 },
+      { id: 'vac_6m', title: '6개월 (B형간염 3차·DTaP·Hib·폐렴구균 3차, 로타텍은 로타 3차)', period: '생후 6개월', minM: 6, maxM: 6 },
+      { id: 'vac_ipv3', title: '폴리오 3차', period: '생후 6~18개월', minM: 6, maxM: 18 },
+      { id: 'vac_12m', title: '돌 접종 (MMR 1차·수두·Hib 4차·폐렴구균 4차)', period: '생후 12~15개월', minM: 12, maxM: 15 },
+      { id: 'vac_hepa1', title: 'A형간염 1차', period: '생후 12~23개월', minM: 12, maxM: 23 },
+      { id: 'vac_je12', title: '일본뇌염 1·2차 (불활성화) 또는 생백신 1차', period: '생후 12~23개월', minM: 12, maxM: 23 },
+      { id: 'vac_dtap4', title: 'DTaP 4차', period: '생후 15~18개월', minM: 15, maxM: 18 },
+      { id: 'vac_hepa2', title: 'A형간염 2차', period: '1차 접종 6~12개월 후', minM: 18, maxM: 35 },
+      { id: 'vac_je3', title: '일본뇌염 3차 (불활성화) 또는 생백신 2차', period: '생후 24~35개월', minM: 24, maxM: 35 },
+      { id: 'vac_4y', title: '만 4~6세 추가 (DTaP 5차·폴리오 4차·MMR 2차)', period: '만 4~6세 (만 7세 생일 전)', minM: 48, maxM: 83 },
+      { id: 'vac_je4', title: '일본뇌염 4차 (불활성화)', period: '만 6세', minM: 72, maxM: 83 },
+      { id: 'vac_11y', title: 'Tdap/Td 6차', period: '만 11~12세', minM: 132, maxM: 155 },
+      { id: 'vac_12y', title: '일본뇌염 5차 (불활성화)', period: '만 12세', minM: 144, maxM: 155 },
+      { id: 'vac_hpv', title: 'HPV 1·2차 (6개월 간격)', period: '만 12세 · 여아, 남아는 2014년생부터', minM: 144, maxM: 161, hpv: true }
+    ];
+
+    // 예전 버전 체크 항목 → 새 항목으로 옮기기
+    const LEGACY_HEALTH_MAP = {
+      vac_hepa: ['vac_hepa1', 'vac_hepa2', 'vac_je12'],
+      vac_4y: ['vac_4y', 'vac_je4'],
+      vac_11y: ['vac_11y', 'vac_12y', 'vac_hpv']
+    };
+
+    const METRIC_META = {
+      height: { label: '키', unit: 'cm', low: '작음', high: '큼', verb: '커요', rankWord: '큰', lessWord: '작은' },
+      weight: { label: '몸무게', unit: 'kg', low: '가벼움', high: '무거움', verb: '무거워요', rankWord: '무거운', lessWord: '가벼운' },
+      foot: { label: '발사이즈', unit: 'mm', low: '작음', high: '큼', verb: '커요', rankWord: '큰', lessWord: '작은' },
+      head: { label: '머리둘레', unit: 'cm', low: '작음', high: '큼', verb: '커요', rankWord: '큰', lessWord: '작은' }
+    };
+
+    const DEFAULT_UI = {
+      selectedFamily: '전체',
+      selectedChildId: null,
+      detailTab: 'growth',
+      activeMetric: 'height',
+      chartMode: 'value',
+      xAxisMode: 'age',
+      showStandard: true,
+      overlayChildIds: []
+    };
+
+    // 처음 열었을 때(또는 초기화 시) 들어가는 기본 데이터
+    const SEED_VERSION = 2;
+    const DEFAULT_STATE = {
+      ...DEFAULT_UI,
+      seedVersion: 0,
+      children: []
+    };
+
+    // 예전 버전에 들어 있던 가짜 샘플 아이들 (id·이름·생일이 모두 같으면 샘플로 보고 제거)
+    const OLD_SAMPLE_KEYS = new Set([
+      'c1|지우|2022-12-12', 'c2|시우|2024-06-10', 'c3|서연|2023-12-08', 'c4|도윤|2024-01-08', 'c5|하준|2025-12-18'
+    ]);
+
+    // ---------- 공통 유틸 ----------
+    function esc(v) {
+      return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function uid(prefix) {
+      return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    // 로컬(한국시간) 기준 YYYY-MM-DD. toISOString()은 UTC라 오전 9시 전엔 하루 전 날짜가 됨
+    function localDateStr(d) {
+      const x = d || new Date();
+      return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    }
+
+    const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+    function isValidDateStr(s) {
+      if (typeof s !== 'string' || !DATE_RE.test(s)) return false;
+      const d = new Date(s + 'T00:00:00');
+      return !isNaN(d.getTime()) && localDateStr(d) === s;
+    }
+
+    function toNumOrNull(v) {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function normalizeChild(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const name = String(raw.name || '').trim().slice(0, 30);
+      const birthDate = String(raw.birthDate || '');
+      if (!name || !isValidDateStr(birthDate)) return null;
+      let health = Array.isArray(raw.completedHealth) ? raw.completedHealth.map(String) : [];
+      const migrated = new Set();
+      health.forEach((h) => (LEGACY_HEALTH_MAP[h] || [h]).forEach((x) => migrated.add(x)));
+      const validIds = new Set([...NATIONAL_CHECKUPS, ...NATIONAL_VACCINES].map((i) => i.id));
+      const records = (Array.isArray(raw.records) ? raw.records : [])
+        .filter((r) => r && isValidDateStr(String(r.date)))
+        .map((r) => ({
+          id: String(r.id || uid('r')).slice(0, 40),
+          date: String(r.date),
+          height: toNumOrNull(r.height),
+          weight: toNumOrNull(r.weight),
+          foot: toNumOrNull(r.foot),
+          head: toNumOrNull(r.head),
+          note: String(r.note || '').slice(0, 100)
+        }));
+      return {
+        id: String(raw.id || uid('c')).slice(0, 40),
+        name,
+        family: String(raw.family || '우리집').trim().slice(0, 30) || '우리집',
+        gender: raw.gender === 'F' ? 'F' : 'M',
+        birthDate,
+        completedHealth: [...migrated].filter((h) => validIds.has(h) || h.startsWith('flu_')),
+        records
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.children)) {
+            const loaded = {
+              ...DEFAULT_UI,
+              ...parsed,
+              overlayChildIds: Array.isArray(parsed.overlayChildIds) ? parsed.overlayChildIds : [],
+              children: parsed.children.map(normalizeChild).filter(Boolean)
+            };
+            if ((parsed.seedVersion || 0) < SEED_VERSION) {
+              // 예전 가짜 샘플 아이 제거 (기본 아이는 비밀번호로 복호화한 뒤 applySeed에서 추가)
+              loaded.children = loaded.children.filter((c) => !OLD_SAMPLE_KEYS.has(`${c.id}|${c.name}|${c.birthDate}`));
+              if (!loaded.children.some((c) => c.id === loaded.selectedChildId)) loaded.selectedChildId = null;
+              loaded.overlayChildIds = [];
+            }
+            return loaded;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('저장 공간 문제로 저장하지 못했습니다. 백업 파일을 내려받아 두세요.');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getTodayDate() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function parseDate(s) {
+      return s ? new Date(s + 'T00:00:00') : getTodayDate();
+    }
+
+    // 그래프 X축용 연속 월령 (일수 / 30.4375)
+    function calcAgeMonths(birthStr, targetStr) {
+      const b = parseDate(birthStr);
+      const t = parseDate(targetStr);
+      if (isNaN(b.getTime()) || isNaN(t.getTime())) return 0;
+      const diffDays = (t - b) / 86400000;
+      return Math.max(0, Math.round((diffDays / 30.4375) * 10) / 10);
+    }
+
+    // 성장도표 조회용 만 개월 (달력 기준, 소수점 버림 — 질병관리청 이용지침서 방식)
+    function calcFullMonths(birthStr, targetStr) {
+      const b = parseDate(birthStr);
+      const t = parseDate(targetStr);
+      if (isNaN(b.getTime()) || isNaN(t.getTime()) || t < b) return 0;
+      let m = (t.getFullYear() - b.getFullYear()) * 12 + (t.getMonth() - b.getMonth());
+      if (t.getDate() < b.getDate()) m -= 1;
+      return Math.max(0, m);
+    }
+
+    function calcAgeDays(birthStr, targetStr) {
+      return Math.round((parseDate(targetStr) - parseDate(birthStr)) / 86400000);
+    }
+
+    function getDaysUntilBirthday(birthStr) {
+      const b = parseDate(birthStr);
+      if (isNaN(b.getTime())) return null;
+      const today = getTodayDate();
+      let nextBday = new Date(today.getFullYear(), b.getMonth(), b.getDate());
+      if (nextBday < today) nextBday = new Date(today.getFullYear() + 1, b.getMonth(), b.getDate());
+      return Math.round((nextBday - today) / 86400000);
+    }
+
+    function formatAgeLabel(birthStr, targetStr) {
+      const m = calcFullMonths(birthStr, targetStr);
+      if (m < 1) return `생후 ${Math.max(0, calcAgeDays(birthStr, targetStr))}일`;
+      if (m < 24) return `생후 ${m}개월`;
+      const y = Math.floor(m / 12);
+      const rem = m % 12;
+      return rem > 0 ? `만 ${y}세 ${rem}개월 (${m}개월)` : `만 ${y}세 (${m}개월)`;
+    }
+
+    // ---------- LMS 백분위 ----------
+    function getLms(metric, gender, fullMonths) {
+      const table = LMS_2017[metric] && LMS_2017[metric][gender];
+      if (!table || fullMonths < 0 || fullMonths >= table.length) return null;
+      return table[fullMonths];
+    }
+
+    function lmsValueAtZ(lms, z) {
+      const [L, M, S] = lms;
+      if (Math.abs(L) < 1e-9) return M * Math.exp(S * z);
+      const base = 1 + L * S * z;
+      return base > 0 ? M * Math.pow(base, 1 / L) : null;
+    }
+
+    function lmsZ(lms, x) {
+      const [L, M, S] = lms;
+      if (x <= 0) return null;
+      if (Math.abs(L) < 1e-9) return Math.log(x / M) / S;
+      return (Math.pow(x / M, L) - 1) / (L * S);
+    }
+
+    // 표준정규 누적분포 (Abramowitz-Stegun 7.1.26 erf 근사, 오차 < 1.5e-7)
+    function normCdf(z) {
+      const x = Math.abs(z) / Math.SQRT2;
+      const t = 1 / (1 + 0.3275911 * x);
+      const erf = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return z >= 0 ? (1 + erf) / 2 : (1 - erf) / 2;
+    }
+
+    // 반환: 0~100 정수 백분위 (표시용으로 1~99 범위), 도표 범위 밖이면 null
+    function calcPercentile(metric, gender, birthStr, dateStr, value) {
+      if (value === null || value === undefined || !Number.isFinite(Number(value))) return null;
+      const lms = getLms(metric, gender, calcFullMonths(birthStr, dateStr));
+      if (!lms) return null;
+      const z = lmsZ(lms, Number(value));
+      if (z === null || !Number.isFinite(z)) return null;
+      return Math.min(99, Math.max(1, Math.round(normCdf(z) * 100)));
+    }
+
+    function pctLabel(p) {
+      if (p === null) return '';
+      if (p >= 99) return '99% 이상';
+      if (p <= 1) return '1% 이하';
+      return `${p}%`;
+    }
+
+    // 백분위 p% = 또래 100명 중 p명보다 큼 → 큰 쪽부터 약 (100 - p + 1)번째
+    function rankSentence(p, meta) {
+      if (p === null) return '';
+      if (p >= 99) return `또래 100명 중 가장 ${meta.rankWord} 편`;
+      if (p <= 1) return `또래 100명 중 가장 ${meta.lessWord} 편`;
+      return `또래 100명 중 ${meta.rankWord} 쪽부터 약 ${101 - p}번째`;
+    }
+
+    function getRelativeRank(childId, metric) {
+      const targetChild = state.children.find((c) => c.id === childId);
+      if (!targetChild) return null;
+      const targetLatest = getLatestMetric(targetChild, metric);
+      if (!targetLatest) return null;
+
+      const targetAge = calcAgeMonths(targetChild.birthDate, targetLatest.date);
+      const entries = state.children.map((c) => {
+        const latest = getLatestMetric(c, metric);
+        if (!latest) return null;
+        return { id: c.id, val: latest.value, age: calcAgeMonths(c.birthDate, latest.date) };
+      }).filter(Boolean);
+
+      const peers = entries.filter((e) => Math.abs(e.age - targetAge) <= 12);
+      const pool = peers.length >= 2 ? peers : entries;
+      if (pool.length < 2) return null;
+
+      const sorted = [...pool].sort((a, b) => b.val - a.val);
+      const rank = sorted.findIndex((e) => e.id === childId) + 1;
+      return { rank, total: pool.length, isPeer: peers.length >= 2 };
+    }
+
+    function getLatestMetric(child, metric) {
+      const sorted = [...child.records]
+        .filter((r) => r[metric] !== null && r[metric] !== undefined && r[metric] !== '')
+        .sort((a, b) => b.date.localeCompare(a.date));
+      if (sorted.length === 0) return null;
+      const prev = sorted.length > 1 ? Number(sorted[1][metric]) : null;
+      return { value: Number(sorted[0][metric]), date: sorted[0].date, prev };
+    }
+
+    // ---------- 검진·접종 ----------
+    function fluSeason() {
+      const t = getTodayDate();
+      const y = t.getMonth() >= 8 ? t.getFullYear() : t.getFullYear() - 1; // 9월부터 새 절기
+      return { id: `flu_${y}`, label: `${y}-${y + 1}절기`, inSeason: t.getMonth() >= 9 || t.getMonth() <= 3 };
+    }
+
+    function getVaccineItems(child) {
+      const items = NATIONAL_VACCINES.filter((v) => {
+        if (!v.hpv) return true;
+        return child.gender === 'F' || Number(child.birthDate.slice(0, 4)) >= 2014;
+      });
+      const fs = fluSeason();
+      const m = calcFullMonths(child.birthDate);
+      if (m >= 6 && m < 168) {
+        items.push({
+          id: fs.id, title: `인플루엔자 (${fs.label})`, flu: true,
+          period: '생후 6개월 이상 매년 · 만 9세 미만 첫 해는 4주 간격 2회 · 무료 대상 연령은 절기별 질병관리청 공지 확인'
+        });
+      }
+      return items;
+    }
+
+    function getHealthItemStatus(child, item) {
+      const done = Array.isArray(child.completedHealth) && child.completedHealth.includes(item.id);
+      if (done) return 'done';
+      if (item.flu) return fluSeason().inSeason ? 'due' : 'future';
+      let age; let min; let max; let soon;
+      if (item.minD !== undefined) {
+        age = calcAgeDays(child.birthDate); min = item.minD; max = item.maxD; soon = 14;
+      } else {
+        age = calcFullMonths(child.birthDate); min = item.minM; max = item.maxM; soon = 1;
+      }
+      if (age >= min && age <= max) return 'due';
+      if (age < min && min - age <= soon) return 'upcoming';
+      if (age > max) return 'overdue';
+      return 'future';
+    }
+
+    // 홈 알림: 지금 시기·곧 예정 + 최근 3개월 안에 기간이 끝났는데 체크 안 된 항목
+    function getChildAlerts(child) {
+      const all = [...NATIONAL_CHECKUPS, ...getVaccineItems(child)];
+      const ageM = calcFullMonths(child.birthDate);
+      return all
+        .map((item) => ({ item, status: getHealthItemStatus(child, item) }))
+        .filter((x) => {
+          if (x.status === 'due' || x.status === 'upcoming') return true;
+          if (x.status === 'overdue') {
+            const endM = x.item.maxM !== undefined ? x.item.maxM : x.item.maxD / 30.4375;
+            return ageM - endM <= 3;
+          }
+          return false;
+        });
+    }
+
+    const STATUS_BADGE = {
+      done: { text: '완료', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+      due: { text: '지금 시기', cls: 'bg-amber-100 text-amber-800 border-amber-300' },
+      upcoming: { text: '곧 예정', cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+      overdue: { text: '기간 지남', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+      future: { text: '예정', cls: 'bg-slate-100 text-slate-500 border-slate-200' }
+    };
+
+    // 생년월일 기준 N개월 되는 날 (말일 보정: 1/31 + 1개월 → 2/28·29)
+    function addMonths(birthStr, n) {
+      const b = parseDate(birthStr);
+      const y = b.getFullYear(), m = b.getMonth() + n;
+      const last = new Date(y, m + 1, 0).getDate();
+      return new Date(y, m, Math.min(b.getDate(), last));
+    }
+
+    function fmtDate(d) {
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    // 검진·접종 가능 기간을 실제 날짜로 ("생후 N~M개월" = N개월 되는 날 ~ M+1개월 되기 전날)
+    function itemDateRange(child, item) {
+      if (item.flu) return null;
+      let start; let end;
+      if (item.minD !== undefined) {
+        start = parseDate(child.birthDate); start.setDate(start.getDate() + item.minD);
+        end = parseDate(child.birthDate); end.setDate(end.getDate() + item.maxD);
+      } else {
+        start = addMonths(child.birthDate, item.minM);
+        end = addMonths(child.birthDate, item.maxM + 1); end.setDate(end.getDate() - 1);
+      }
+      return `${fmtDate(start)} ~ ${fmtDate(end)}`;
+    }
+
+    // ---------- 홈 ----------
+    function renderHomeAlerts() {
+      const isAll = state.selectedFamily === '전체';
+      const bdayPool = isAll ? state.children : state.children.filter((c) => c.family !== state.selectedFamily);
+      const bdayList = bdayPool
+        .map((c) => ({ child: c, days: getDaysUntilBirthday(c.birthDate) }))
+        .filter((x) => x.days !== null && x.days <= 45)
+        .sort((a, b) => a.days - b.days);
+
+      const bdayBox = document.getElementById('birthday-alerts-box');
+      const bdayListEl = document.getElementById('birthday-alerts-list');
+      document.getElementById('birthday-alert-title').textContent = isAll
+        ? '다가오는 우리 가족·친척 생일 알림'
+        : `다른 친척 가족 아이 생일 알림 (${state.selectedFamily} 외)`;
+      document.getElementById('birthday-alert-sub').textContent = isAll
+        ? '45일 이내 생일이 있는 모든 아이들입니다.'
+        : `${state.selectedFamily}에서 놓치기 쉬운 다른 가정 아이들의 생일을 먼저 알려드려요.`;
+
+      if (bdayList.length === 0) {
+        bdayBox.classList.add('hidden');
+      } else {
+        bdayBox.classList.remove('hidden');
+        bdayListEl.innerHTML = bdayList.map(({ child, days }) => {
+          const dLabel = days === 0 ? '오늘 생일!' : `D-${days}`;
+          const md = `${Number(child.birthDate.slice(5, 7))}월 ${Number(child.birthDate.slice(8, 10))}일`;
+          return `
+            <button type="button" data-action="open-child" data-id="${esc(child.id)}"
+              class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-rose-200 hover:border-rose-400 transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-xs font-bold text-slate-900">${esc(child.name)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${esc(child.family)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${days <= 7 ? 'bg-rose-600 text-white' : 'bg-rose-100 text-rose-800'}">${dLabel}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">생일 ${md} · ${formatAgeLabel(child.birthDate)}</p>
+              </div>
+              <span class="text-xs font-semibold text-rose-600 shrink-0">보기 &rarr;</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      const healthPool = isAll ? state.children : state.children.filter((c) => c.family === state.selectedFamily);
+      const order = { overdue: 0, due: 1, upcoming: 2 };
+      const healthAlerts = [];
+      const fluKids = [];
+      let fluItem = null;
+      healthPool.forEach((c) => {
+        getChildAlerts(c).forEach(({ item, status }) => {
+          if (item.flu) { fluKids.push(c); fluItem = item; return; }
+          healthAlerts.push({ child: c, item, status });
+        });
+      });
+      healthAlerts.sort((a, b) => order[a.status] - order[b.status]);
+      const fluHtml = fluKids.length ? `
+          <button type="button" data-action="open-child-health" data-id="${esc(fluKids[0].id)}"
+            class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-sky-200 hover:border-teal-400 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-900">💉 ${esc(fluItem.title)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-200">접종 시즌</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-1">아직 체크 안 한 아이: ${fluKids.map((c) => esc(c.name)).join(', ')}</p>
+            </div>
+            <span class="text-xs font-semibold text-teal-600 shrink-0">체크 &rarr;</span>
+          </button>` : '';
+
+      const healthBox = document.getElementById('home-alerts-box');
+      const healthListEl = document.getElementById('home-alerts-list');
+      document.getElementById('checkup-alert-title').textContent = isAll
+        ? '국가 영유아검진 · 예방접종 알림'
+        : `${state.selectedFamily} 영유아검진 · 예방접종 알림`;
+      document.getElementById('checkup-alert-sub').textContent = '기간이 막 지났거나, 지금 시기이거나, 곧 다가오는 일정입니다.';
+
+      if (healthAlerts.length === 0 && !fluHtml) {
+        healthBox.classList.add('hidden');
+      } else {
+        healthBox.classList.remove('hidden');
+        const MAX = 8;
+        healthListEl.innerHTML = healthAlerts.slice(0, MAX).map(({ child, item, status }) => `
+          <button type="button" data-action="open-child-health" data-id="${esc(child.id)}"
+            class="w-full text-left flex items-center justify-between gap-3 p-3 rounded-xl bg-white border ${status === 'overdue' ? 'border-rose-300' : status === 'due' ? 'border-amber-300' : 'border-amber-200/70'} hover:border-teal-400 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-slate-900">${esc(child.name)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${esc(child.family)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${STATUS_BADGE[status].cls}">${STATUS_BADGE[status].text}</span>
+              </div>
+              <p class="text-xs text-slate-700 font-medium mt-1 truncate">${esc(item.title)}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">📅 ${itemDateRange(child, item) || esc(item.period)}</p>
+            </div>
+            <span class="text-xs font-semibold text-teal-600 shrink-0">체크 &rarr;</span>
+          </button>
+        `).join('') + fluHtml + (healthAlerts.length > MAX
+          ? `<p class="text-[11px] text-amber-800 px-1">외 ${healthAlerts.length - MAX}건 더 있음 · 아이별 상세의 검진·접종 탭에서 확인하세요.</p>`
+          : '');
+      }
+    }
+
+    function renderHome() {
+      const families = ['전체', ...new Set(state.children.map((c) => c.family))];
+      if (!families.includes(state.selectedFamily)) state.selectedFamily = '전체';
+
+      const isAll = state.selectedFamily === '전체';
+      document.getElementById('space-title').textContent = isAll ? '전체 가족 보기' : `${state.selectedFamily} 가족 공간`;
+      document.getElementById('space-subtitle').textContent = isAll
+        ? '아이 이름을 누르면 성장 그래프가 바로 열립니다.'
+        : `${state.selectedFamily} 아이들의 성장 그래프를 확인하고, 아래에서 검진·친척 생일 알림도 챙겨보세요.`;
+      document.getElementById('rename-family-btn').classList.toggle('hidden', isAll);
+
+      const filterBar = document.getElementById('family-filter-bar');
+      filterBar.innerHTML = families.map((fam) => {
+        const active = state.selectedFamily === fam;
+        return `
+          <button type="button" data-action="filter-family" data-family="${esc(fam)}"
+            class="whitespace-nowrap px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl transition ${active ? 'bg-teal-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${fam === '전체' ? '전체 가족 보기' : esc(fam)}
+          </button>
+        `;
+      }).join('');
+
+      const list = state.children.filter((c) => isAll || c.family === state.selectedFamily);
+      const grid = document.getElementById('children-grid');
+      if (list.length === 0) {
+        grid.innerHTML = '<div class="sm:col-span-2 lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">등록된 아이가 없습니다. 상단의 "아이 등록" 버튼을 눌러 추가해보세요.</div>';
+      } else {
+        grid.innerHTML = list.map((c) => {
+          const lh = getLatestMetric(c, 'height');
+          const lw = getLatestMetric(c, 'weight');
+          const lf = getLatestMetric(c, 'foot');
+          const lhd = getLatestMetric(c, 'head');
+
+          const hPct = lh ? calcPercentile('height', c.gender, c.birthDate, lh.date, lh.value) : null;
+          const wPct = lw ? calcPercentile('weight', c.gender, c.birthDate, lw.date, lw.value) : null;
+          const alerts = getChildAlerts(c);
+          const dueCount = alerts.filter((a) => a.status === 'due' || a.status === 'overdue').length;
+          const bDays = getDaysUntilBirthday(c.birthDate);
+
+          return `
+            <button type="button" data-action="open-child" data-id="${esc(c.id)}"
+              class="text-left bg-white rounded-2xl border border-slate-200 hover:border-teal-400 hover:shadow-md shadow-sm p-5 transition flex flex-col justify-between gap-4 group">
+              <div class="space-y-3 w-full">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="text-lg font-bold text-slate-900 group-hover:text-teal-700 transition">${esc(c.name)}</span>
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 border border-teal-200">${esc(c.family)}</span>
+                      ${bDays !== null && bDays <= 30 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">🎂 ${bDays === 0 ? '오늘 생일' : 'D-' + bDays}</span>` : ''}
+                      ${dueCount > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">검진/접종 ${dueCount}</span>` : ''}
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">${c.gender === 'M' ? '남아' : '여아'} · ${formatAgeLabel(c.birthDate)}</p>
+                  </div>
+                  <span class="text-xs font-semibold text-teal-600 whitespace-nowrap shrink-0">그래프 &rarr;</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                  <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] text-slate-500">키</span>
+                      ${hPct !== null ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-800">${pctLabel(hPct)}</span>` : ''}
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mt-0.5">${lh ? lh.value + ' cm' : '-'}</div>
+                    <div class="text-[11px] text-slate-500">${hPct !== null ? rankSentence(hPct, METRIC_META.height) : (lh ? '도표 범위 밖' : '미기록')}</div>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] text-slate-500">몸무게</span>
+                      ${wPct !== null ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">${pctLabel(wPct)}</span>` : ''}
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mt-0.5">${lw ? lw.value + ' kg' : '-'}</div>
+                    <div class="text-[11px] text-slate-500">${wPct !== null ? rankSentence(wPct, METRIC_META.weight) : (lw ? '도표 범위 밖' : '미기록')}</div>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <div class="text-[11px] text-slate-500">발사이즈</div>
+                    <div class="text-sm font-bold text-slate-900 mt-0.5">${lf ? lf.value + ' mm' : '-'}</div>
+                  </div>
+                  <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                    <div class="text-[11px] text-slate-500">머리둘레</div>
+                    <div class="text-sm font-bold text-slate-900 mt-0.5">${lhd ? lhd.value + ' cm' : '-'}</div>
+                  </div>
+                </div>
+              </div>
+              <div class="text-[11px] text-slate-400 w-full flex justify-between border-t border-slate-100 pt-2.5">
+                <span>누적 기록 ${c.records.length}건</span>
+                <span>생일 ${esc(c.birthDate)}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      renderHomeAlerts();
+    }
+
+    // ---------- 상세 ----------
+    function renderGraphSpotlight(child) {
+      const m = state.activeMetric;
+      const meta = METRIC_META[m];
+      const latest = getLatestMetric(child, m);
+      const box = document.getElementById('graph-spotlight');
+
+      if (!latest) {
+        box.innerHTML = `<div class="text-xs text-teal-900">아직 <strong>${meta.label}</strong> 기록이 없습니다. 위의 <strong>+ 기록 입력</strong> 버튼으로 첫 기록을 추가해보세요.</div>`;
+        return;
+      }
+
+      const pct = m !== 'foot' ? calcPercentile(m, child.gender, child.birthDate, latest.date, latest.value) : null;
+      const diff = latest.prev !== null ? Math.round((latest.value - latest.prev) * 10) / 10 : null;
+      const diffStr = diff !== null ? `<span class="ml-1.5 text-xs font-semibold ${diff >= 0 ? 'text-teal-700' : 'text-rose-600'}">(${diff >= 0 ? '+' : ''}${diff}${meta.unit})</span>` : '';
+
+      const meaningText = pct !== null
+        ? `백분위 ${pctLabel(pct)} = 또래 100명 중 약 ${pct}명보다 ${meta.high === '무거움' ? '무거움' : '큼'} · <strong>${rankSentence(pct, meta)}</strong>`
+        : (m === 'foot'
+          ? '발사이즈는 국가 표준도표가 없어 우리 가족·친척 아이들과 성장 추이를 비교합니다.'
+          : `측정 당시 월령이 2017 성장도표 범위(${m === 'head' ? '0~72개월' : '0~227개월'}) 밖이어서 수치 추이로 표시됩니다.`);
+
+      box.innerHTML = `
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="text-sm sm:text-base font-bold text-slate-900">${esc(child.name)} 최근 ${meta.label}: ${latest.value}${meta.unit}${diffStr}</span>
+          ${pct !== null ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-600 text-white">백분위 ${pctLabel(pct)}</span>` : ''}
+        </div>
+        <div class="text-xs text-teal-900">${meaningText}</div>
+      `;
+    }
+
+    function renderDetail() {
+      const child = state.children.find((c) => c.id === state.selectedChildId);
+      if (!child) {
+        state.selectedChildId = null;
+        renderView();
+        return;
+      }
+
+      document.getElementById('detail-name').textContent = child.name;
+      document.getElementById('detail-family-badge').textContent = child.family;
+      document.getElementById('detail-gender-badge').textContent = child.gender === 'M' ? '남아' : '여아';
+      const bDays = getDaysUntilBirthday(child.birthDate);
+      document.getElementById('detail-bday-badge').textContent = bDays === 0 ? '🎂 오늘 생일!' : `🎂 생일 D-${bDays}`;
+      document.getElementById('detail-meta').textContent = `생년월일 ${child.birthDate} · 현재 ${formatAgeLabel(child.birthDate)}`;
+
+      const dueAlerts = getChildAlerts(child).filter((a) => a.status === 'due' || a.status === 'overdue').length;
+      const badge = document.getElementById('detail-health-badge');
+      badge.textContent = dueAlerts;
+      badge.classList.toggle('hidden', dueAlerts === 0);
+
+      document.querySelectorAll('.detail-tab-btn').forEach((btn) => {
+        const active = btn.dataset.detailTab === state.detailTab;
+        btn.classList.toggle('border-teal-600', active);
+        btn.classList.toggle('text-teal-700', active);
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-500', !active);
+      });
+
+      document.getElementById('detail-sub-growth').classList.toggle('hidden', state.detailTab !== 'growth');
+      document.getElementById('detail-sub-health').classList.toggle('hidden', state.detailTab !== 'health');
+
+      if (state.detailTab === 'health') {
+        renderHealthSchedules(child);
+        return;
+      }
+
+      document.querySelectorAll('.metric-btn').forEach((btn) => {
+        const active = btn.dataset.metric === state.activeMetric;
+        btn.classList.toggle('bg-teal-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-slate-100', !active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      document.querySelectorAll('.chart-mode-btn').forEach((btn) => {
+        const active = btn.dataset.chartMode === state.chartMode;
+        btn.classList.toggle('bg-white', active);
+        btn.classList.toggle('text-slate-900', active);
+        btn.classList.toggle('shadow-sm', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      document.getElementById('xaxis-mode-select').value = state.xAxisMode;
+      const stdToggle = document.getElementById('show-standard-toggle');
+      stdToggle.checked = state.showStandard;
+      stdToggle.disabled = state.activeMetric === 'foot' || state.xAxisMode === 'date' || state.chartMode === 'percentile';
+
+      const others = state.children.filter((c) => c.id !== child.id);
+      const chipsEl = document.getElementById('overlay-chips');
+      if (others.length === 0) {
+        chipsEl.innerHTML = '<span class="text-xs text-slate-400">비교할 다른 아이가 아직 없습니다.</span>';
+      } else {
+        chipsEl.innerHTML = others.map((o) => {
+          const selected = state.overlayChildIds.includes(o.id);
+          const isSibling = o.family === child.family;
+          return `
+            <button type="button" data-action="toggle-overlay" data-id="${esc(o.id)}"
+              class="px-2.5 py-1 text-xs font-semibold rounded-lg border transition ${selected ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'}">
+              ${esc(o.name)} <span class="opacity-75 text-[10px]">(${esc(o.family)}${isSibling ? '·형제/자매' : ''})</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      renderGraphSpotlight(child);
+      renderChart(child);
+
+      const cardsEl = document.getElementById('detail-summary-cards');
+      cardsEl.innerHTML = ['height', 'weight', 'foot', 'head'].map((m) => {
+        const meta = METRIC_META[m];
+        const latest = getLatestMetric(child, m);
+        const pct = latest && m !== 'foot' ? calcPercentile(m, child.gender, child.birthDate, latest.date, latest.value) : null;
+        const rel = getRelativeRank(child.id, m);
+
+        let pctBadge = '';
+        let barHtml = '';
+        let subHtml = '<span class="text-slate-400">기록 없음</span>';
+
+        if (latest) {
+          const diff = latest.prev !== null ? Math.round((latest.value - latest.prev) * 10) / 10 : null;
+          if (pct !== null) {
+            pctBadge = `<span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-teal-600 text-white">${pctLabel(pct)}</span>`;
+            barHtml = `
+              <div class="mt-2">
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-teal-500 rounded-full" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
+                  <span>${meta.low}</span><span>중앙(50%)</span><span>${meta.high}</span>
+                </div>
+              </div>
+            `;
+            subHtml = `<span class="text-teal-700 font-bold">${rankSentence(pct, meta)}</span>`;
+          } else if (m === 'foot') {
+            subHtml = '<span class="text-slate-500">표준도표 없음</span>';
+          } else {
+            subHtml = '<span class="text-slate-500">도표 범위 밖 월령</span>';
+          }
+          if (diff !== null) {
+            subHtml += ` <span class="text-slate-500">(직전 대비 ${diff >= 0 ? '+' : ''}${diff}${meta.unit})</span>`;
+          }
+          if (rel) {
+            subHtml += `<br/><span class="text-indigo-600 font-semibold">${rel.isPeer ? '친척 또래' : '친척 전체'} ${rel.total}명 중 ${rel.rank}위</span>`;
+          }
+        }
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-semibold text-slate-500">${meta.label}</span>
+              ${pctBadge || `<span class="text-[11px] text-slate-400">${latest ? esc(latest.date) : ''}</span>`}
+            </div>
+            <p class="mt-1.5 text-xl sm:text-2xl font-bold text-slate-900">${latest ? latest.value + ' ' + meta.unit : '-'}</p>
+            ${barHtml}
+            <div class="mt-1.5 text-[11px] leading-relaxed">${subHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      renderHistoryTable(child);
+    }
+
+    function buildStandardDatasets(metric, gender, maxMonth) {
+      const table = LMS_2017[metric] && LMS_2017[metric][gender];
+      if (!table) return [];
+      const end = Math.min(table.length - 1, Math.max(12, Math.ceil(maxMonth)));
+      return STD_LINES.map((line, i) => {
+        const data = [];
+        for (let mo = 0; mo <= end; mo++) {
+          const y = lmsValueAtZ(table[mo], line.z);
+          if (y !== null) data.push({ x: mo, y: Math.round(y * 10) / 10 });
+        }
+        return {
+          label: line.label,
+          shortTag: line.tag,
+          isStandardLine: true,
+          isMedian: line.p === 50,
+          data,
+          borderColor: line.p === 50 ? 'rgba(100,116,139,0.8)' : 'rgba(148,163,184,0.45)',
+          borderWidth: line.p === 50 ? 1.8 : 1.1,
+          borderDash: line.p === 50 ? [6, 4] : [3, 3],
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          fill: false,
+          tension: 0.2,
+          order: 10 + i
+        };
+      });
+    }
+
+    function renderChart(primaryChild) {
+      const ctx = document.getElementById('growth-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (chartInstance) chartInstance.destroy();
+
+      const metric = state.activeMetric;
+      const meta = METRIC_META[metric];
+      const xMode = state.xAxisMode;
+      const isPctMode = state.chartMode === 'percentile';
+
+      const selectedChildren = [
+        primaryChild,
+        ...state.overlayChildIds
+          .filter((id) => id !== primaryChild.id)
+          .map((id) => state.children.find((c) => c.id === id))
+          .filter(Boolean)
+      ];
+
+      const childPoints = selectedChildren.map((c) => [...c.records]
+        .filter((r) => r[metric] !== null && r[metric] !== undefined && r[metric] !== '')
+        .map((r) => {
+          const rawVal = Number(r[metric]);
+          const pct = metric !== 'foot' ? calcPercentile(metric, c.gender, c.birthDate, r.date, rawVal) : null;
+          const ageM = calcAgeMonths(c.birthDate, r.date);
+          const x = xMode === 'age' ? ageM : parseDate(r.date).getTime();
+          return { x, y: isPctMode ? pct : rawVal, rawVal, pct, dateStr: r.date, ageM };
+        })
+        .filter((p) => p.y !== null && p.y !== undefined)
+        .sort((a, b) => a.x - b.x));
+
+      const datasets = [];
+      const maxAge = Math.max(0, ...childPoints.flat().map((p) => p.ageM));
+
+      if (xMode === 'age') {
+        if (!isPctMode && state.showStandard && metric !== 'foot') {
+          datasets.push(...buildStandardDatasets(metric, primaryChild.gender, maxAge + 3));
+        } else if (isPctMode) {
+          datasets.push({
+            label: '표준 50% (중앙값)',
+            shortTag: '50%',
+            isStandardLine: true,
+            isMedian: true,
+            data: [{ x: 0, y: 50 }, { x: Math.max(12, Math.ceil(maxAge + 3)), y: 50 }],
+            borderColor: 'rgba(100,116,139,0.75)',
+            borderWidth: 1.6,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            fill: false,
+            order: 10
+          });
+        }
+      }
+
+      selectedChildren.forEach((c, idx) => {
+        const color = PALETTE[idx % PALETTE.length];
+        datasets.push({
+          label: `${c.name} (${c.family})`,
+          childShortName: c.name,
+          unitStr: meta.unit,
+          isPctMode,
+          data: childPoints[idx],
+          borderColor: color,
+          backgroundColor: color,
+          borderWidth: idx === 0 ? 3 : 2.2,
+          pointRadius: idx === 0 ? 5.5 : 4.5,
+          pointHoverRadius: 7.5,
+          spanGaps: true,
+          tension: 0.2,
+          order: idx
+        });
+      });
+
+      const xScale = xMode === 'age'
+        ? { type: 'linear', title: { display: true, text: '생후 월령 (개월)', font: { size: 12, weight: '600' } }, grid: { color: '#f1f5f9' } }
+        : {
+          type: 'linear',
+          title: { display: true, text: '측정 날짜', font: { size: 12, weight: '600' } },
+          grid: { color: '#f1f5f9' },
+          ticks: { maxTicksLimit: 7, callback: (v) => localDateStr(new Date(v)).slice(0, 7) }
+        };
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { datasets },
+        plugins: [inlineLabelPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { top: 22, right: 10 } },
+          interaction: { mode: 'nearest', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: { size: 11 },
+                filter: (item) => !item.text.startsWith('표준 ') || item.text.includes('50%')
+              }
+            },
+            tooltip: {
+              filter: (item) => !item.dataset.isStandardLine,
+              callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const raw = items[0].raw;
+                  return `생후 ${raw.ageM}개월${raw.dateStr ? ' (' + raw.dateStr + ')' : ''}`;
+                },
+                label: (item) => {
+                  const r = item.raw;
+                  const pctStr = r.pct !== null ? ` · 백분위 ${pctLabel(r.pct)} (${rankSentence(r.pct, meta)})` : '';
+                  return `${item.dataset.label}: ${r.rawVal}${meta.unit}${pctStr}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: xScale,
+            y: {
+              min: isPctMode ? 0 : undefined,
+              max: isPctMode ? 100 : undefined,
+              title: { display: true, text: isPctMode ? `${meta.label} 백분위 (%) · 위로 갈수록 ${meta.high}` : `${meta.label} (${meta.unit})`, font: { size: 12, weight: '600' } },
+              grid: { color: '#f1f5f9' }
+            }
+          }
+        }
+      });
+
+      const caption = document.getElementById('chart-caption');
+      const mixedGender = selectedChildren.some((c) => c.gender !== primaryChild.gender);
+      if (metric === 'foot') {
+        caption.textContent = isPctMode
+          ? '발사이즈는 표준 도표가 없어 수치 보기 모드를 이용해 주세요.'
+          : '발사이즈는 표준 도표가 없어 친척 아이들과의 성장 추이를 비교합니다.';
+      } else if (isPctMode) {
+        caption.textContent = `위로 갈수록(100%에 가까울수록) 또래보다 ${meta.high === '무거움' ? '무겁고' : '크고'}, 가운데 점선(50%)이 또래 중앙값입니다. 백분위는 각 아이 성별 기준으로 계산합니다.`;
+      } else if (xMode === 'age') {
+        caption.textContent = `실선: 아이 성장 · 점선: ${primaryChild.gender === 'M' ? '남아' : '여아'} 2017 성장도표(3%·15%·50%·85%·97%)${mixedGender ? ' — 다른 성별 아이도 같은 표준선 위에 그려지니 백분위 보기로 비교하세요' : ''} · 0~35개월 WHO, 36개월~ 국내 기준`;
+      } else {
+        caption.textContent = '측정 날짜 기준 비교입니다. 누락된 항목은 건너뛰고 선으로 연결됩니다.';
+      }
+    }
+
+    function renderHistoryTable(child) {
+      const sorted = [...child.records].sort((a, b) => b.date.localeCompare(a.date));
+      document.getElementById('history-count').textContent = `총 ${sorted.length}건`;
+      const tbody = document.getElementById('history-tbody');
+
+      const cardsEl = document.getElementById('history-cards');
+      if (sorted.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-sm text-slate-400">아직 기록이 없습니다. 상단의 "기록 입력" 버튼을 눌러 첫 기록을 추가해보세요.</td></tr>';
+        cardsEl.innerHTML = '<p class="py-8 text-center text-sm text-slate-400">아직 기록이 없습니다.<br/>위의 "기록 입력"으로 첫 기록을 추가해보세요.</p>';
+        return;
+      }
+
+      const chip = (label, val, unit, pct, cls) => val === null ? '' : `
+        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+          <span class="text-slate-500">${label}</span><b class="text-slate-900">${val}${unit}</b>${pct !== null ? `<span class="text-[10px] font-bold px-1 rounded ${cls}">${pctLabel(pct)}</span>` : ''}
+        </span>`;
+      cardsEl.innerHTML = sorted.map((r) => {
+        const hPct = r.height !== null ? calcPercentile('height', child.gender, child.birthDate, r.date, r.height) : null;
+        const wPct = r.weight !== null ? calcPercentile('weight', child.gender, child.birthDate, r.date, r.weight) : null;
+        const hdPct = r.head !== null ? calcPercentile('head', child.gender, child.birthDate, r.date, r.head) : null;
+        return `
+          <div class="px-4 py-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-sm font-semibold text-slate-800">${esc(r.date)} <span class="text-xs font-normal text-slate-500">· ${calcFullMonths(child.birthDate, r.date)}개월</span></div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" data-action="edit-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-slate-600 px-2.5 py-1.5 rounded-lg border border-slate-200">수정</button>
+                <button type="button" data-action="delete-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-rose-600 px-2.5 py-1.5 rounded-lg border border-rose-200">삭제</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${chip('키', r.height, 'cm', hPct, 'bg-teal-100 text-teal-800')}
+              ${chip('몸무게', r.weight, 'kg', wPct, 'bg-indigo-100 text-indigo-800')}
+              ${chip('발', r.foot, 'mm', null, '')}
+              ${chip('머리', r.head, 'cm', hdPct, 'bg-purple-100 text-purple-800')}
+            </div>
+            ${r.note ? `<p class="text-xs text-slate-500">📝 ${esc(r.note)}</p>` : ''}
+          </div>`;
+      }).join('');
+
+      const cell = (val, pct, cls) => `
+        ${val !== null ? `<span class="font-semibold text-slate-900">${val}</span>` : '<span class="text-slate-300">-</span>'}
+        ${pct !== null ? `<span class="ml-1 text-[11px] font-bold px-1.5 py-0.5 rounded ${cls}">${pctLabel(pct)}</span>` : ''}`;
+
+      tbody.innerHTML = sorted.map((r) => {
+        const hPct = r.height !== null ? calcPercentile('height', child.gender, child.birthDate, r.date, r.height) : null;
+        const wPct = r.weight !== null ? calcPercentile('weight', child.gender, child.birthDate, r.date, r.weight) : null;
+        const hdPct = r.head !== null ? calcPercentile('head', child.gender, child.birthDate, r.date, r.head) : null;
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">${esc(r.date)}</td>
+            <td class="py-3 px-4 text-slate-500 whitespace-nowrap">${calcFullMonths(child.birthDate, r.date)}개월</td>
+            <td class="py-3 px-4 whitespace-nowrap">${cell(r.height, hPct, 'bg-teal-50 text-teal-700')}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${cell(r.weight, wPct, 'bg-indigo-50 text-indigo-700')}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${r.foot !== null ? r.foot : '<span class="text-slate-300">-</span>'}</td>
+            <td class="py-3 px-4 whitespace-nowrap">${cell(r.head, hdPct, 'bg-purple-50 text-purple-700')}</td>
+            <td class="py-3 px-4 text-xs text-slate-500">${esc(r.note) || '-'}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <button type="button" data-action="edit-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">수정</button>
+              <button type="button" data-action="delete-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">삭제</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHealthList(containerId, items, child) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map((item) => {
+        const status = getHealthItemStatus(child, item);
+        const b = STATUS_BADGE[status];
+        const checked = status === 'done';
+        return `
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl border ${status === 'due' ? 'border-amber-300 bg-amber-50/40' : status === 'overdue' ? 'border-rose-200 bg-rose-50/30' : 'border-slate-200 bg-slate-50/50'} cursor-pointer hover:border-teal-300 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" data-action="toggle-health" data-id="${esc(item.id)}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-semibold ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${esc(item.title)}</p>
+                <p class="text-[11px] text-slate-500">${itemDateRange(child, item) ? `📅 ${itemDateRange(child, item)} <span class="text-slate-400">(${esc(item.period)})</span>` : esc(item.period)}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border shrink-0 ${b.cls}">${b.text}</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderHealthSchedules(child) {
+      renderHealthList('checkup-list', NATIONAL_CHECKUPS, child);
+      renderHealthList('vaccine-list', getVaccineItems(child), child);
+    }
+
+    function renderView() {
+      const homeEl = document.getElementById('view-home');
+      const detailEl = document.getElementById('view-detail');
+      if (state.selectedChildId) {
+        homeEl.classList.add('hidden');
+        detailEl.classList.remove('hidden');
+        renderDetail();
+      } else {
+        detailEl.classList.add('hidden');
+        homeEl.classList.remove('hidden');
+        renderHome();
+      }
+      renderGuideBanner();
+    }
+
+    function renderGuideBanner() {
+      document.getElementById('guide-banner').classList.toggle('hidden', isGuideSeen());
+    }
+
+    function isGuideSeen() {
+      try { return localStorage.getItem(GUIDE_KEY) === '1'; } catch (e) { return false; }
+    }
+
+    function openGuide() {
+      try { localStorage.setItem(GUIDE_KEY, '1'); } catch (e) {}
+      openModal('guide-modal');
+      document.getElementById('guide-banner').classList.add('hidden');
+    }
+
+    // ---------- 모달 ----------
+    const MODAL_IDS = ['measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal'];
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeAllModals() {
+      MODAL_IDS.forEach((id) => document.getElementById(id).classList.add('hidden'));
+      document.body.style.overflow = '';
+      pendingConfirm = null;
+    }
+
+    function askConfirm(title, desc, okLabel, onOk) {
+      closeAllModals();
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      document.getElementById('confirm-ok-btn').textContent = okLabel || '확인';
+      pendingConfirm = onOk;
+      openModal('confirm-modal');
+    }
+
+    const b64ToBytes = (b) => Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0));
+
+    // 비밀번호가 맞으면 기본 아이 목록을, 틀리면 null을 돌려줌
+    async function decryptSeed(password) {
+      if (!window.crypto || !crypto.subtle) throw new Error('no-subtle');
+      try {
+        const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+        const key = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64ToBytes(ENCRYPTED_SEED.salt), iterations: ENCRYPTED_SEED.iter, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ENCRYPTED_SEED.iv) }, key, b64ToBytes(ENCRYPTED_SEED.ct));
+        return JSON.parse(new TextDecoder().decode(plain));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let seedChildren = null; // 이번 접속에서 복호화한 기본 아이 목록
+
+    function applySeed() {
+      if (!seedChildren || (state.seedVersion || 0) >= SEED_VERSION) return;
+      seedChildren.map(normalizeChild).filter(Boolean).forEach((d) => {
+        if (!state.children.some((c) => c.name === d.name && c.birthDate === d.birthDate)) state.children.push(d);
+      });
+      state.seedVersion = SEED_VERSION;
+      state.selectedFamily = '전체';
+      saveState();
+    }
+
+    function requestPinThen(action, title) {
+      pendingPinAction = action;
+      document.getElementById('pin-modal-title').textContent = title;
+      document.getElementById('pin-input').value = '';
+      document.getElementById('pin-error').classList.add('hidden');
+      closeAllModals();
+      openModal('pin-modal');
+      setTimeout(() => document.getElementById('pin-input').focus(), 50);
+    }
+
+    function runPinAction(act) {
+      if (act === 'delete-child') {
+        const child = state.children.find((c) => c.id === state.selectedChildId);
+        if (!child) return;
+        askConfirm('아이 정보를 삭제할까요?', `"${child.name}" (${child.family})의 모든 성장 기록이 삭제됩니다.`, '삭제', () => {
+          state.children = state.children.filter((c) => c.id !== child.id);
+          state.overlayChildIds = state.overlayChildIds.filter((id) => id !== child.id);
+          state.selectedChildId = null;
+          saveState();
+          renderView();
+          showToast('아이 정보가 삭제되었습니다.');
+        });
+      }
+    }
+
+    function refreshFamilyDatalist() {
+      const dl = document.getElementById('family-datalist');
+      const fams = [...new Set(state.children.map((c) => c.family))];
+      dl.innerHTML = fams.map((f) => `<option value="${esc(f)}"></option>`).join('');
+    }
+
+    function openMeasureModal(record) {
+      document.getElementById('m-edit-id').value = record ? record.id : '';
+      document.getElementById('measure-modal-title').textContent = record ? '측정 기록 수정' : '측정치 기록하기';
+      document.getElementById('measure-submit-btn').textContent = record ? '수정 저장' : '기록 추가하기';
+      document.getElementById('m-date').value = record ? record.date : localDateStr();
+      document.getElementById('m-height').value = record && record.height !== null ? record.height : '';
+      document.getElementById('m-weight').value = record && record.weight !== null ? record.weight : '';
+      document.getElementById('m-foot').value = record && record.foot !== null ? record.foot : '';
+      document.getElementById('m-head').value = record && record.head !== null ? record.head : '';
+      document.getElementById('m-note').value = record ? record.note : '';
+      openModal('measure-modal');
+    }
+
+    // ---------- Chart 플러그인: 최신 점 라벨, 표준선 라벨 ----------
+    const inlineLabelPlugin = {
+      id: 'inlineLabelPlugin',
+      afterDatasetsDraw(chart) {
+        const { ctx, chartArea } = chart;
+        if (!chartArea) return;
+        ctx.save();
+        chart.data.datasets.forEach((ds, dsIdx) => {
+          const meta = chart.getDatasetMeta(dsIdx);
+          if (meta.hidden || !meta.data.length) return;
+
+          if (ds.isStandardLine) {
+            const lastPt = meta.data[meta.data.length - 1];
+            if (ds.shortTag && lastPt && !isNaN(lastPt.x) && !isNaN(lastPt.y)) {
+              ctx.font = '600 10px Inter, sans-serif';
+              ctx.fillStyle = ds.isMedian ? '#475569' : '#94a3b8';
+              ctx.textAlign = 'right';
+              ctx.textBaseline = 'bottom';
+              ctx.fillText(ds.shortTag, Math.min(lastPt.x, chartArea.right - 2), lastPt.y - 3);
+            }
+            return;
+          }
+
+          const lastIdx = ds.data.length - 1;
+          if (lastIdx < 0) return;
+          const pt = meta.data[lastIdx];
+          if (!pt || isNaN(pt.x) || isNaN(pt.y)) return;
+
+          const raw = ds.data[lastIdx];
+          const tag = ds.isPctMode
+            ? `${ds.childShortName} ${raw.y}%`
+            : `${ds.childShortName} ${raw.rawVal}${ds.unitStr}${raw.pct !== null ? ' (' + raw.pct + '%)' : ''}`;
+
+          ctx.font = '700 11px Inter, sans-serif';
+          const textW = ctx.measureText(tag).width;
+          const boxW = textW + 12;
+          const boxH = 19;
+          let bx = pt.x - boxW / 2;
+          bx = Math.max(chartArea.left + 2, Math.min(bx, chartArea.right - boxW - 2));
+          let by = pt.y - boxH - 8;
+          if (by < chartArea.top + 2) by = pt.y + 8;
+
+          ctx.fillStyle = ds.borderColor || '#0d9488';
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx, by, boxW, boxH, 6); else ctx.rect(bx, by, boxW, boxH);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tag, bx + boxW / 2, by + boxH / 2 + 0.5);
+        });
+        ctx.restore();
+      }
+    };
+
+    let state = loadState();
+    let chartInstance = null;
+    let toastTimer = null;
+    let pendingPinAction = null;
+    let pendingConfirm = null;
+
+    // ---------- 이벤트 ----------
+    document.getElementById('brand-home-btn').addEventListener('click', () => {
+      state.selectedChildId = null;
+      saveState();
+      renderView();
+    });
+
+    document.getElementById('back-home-btn').addEventListener('click', () => {
+      state.selectedChildId = null;
+      saveState();
+      renderView();
+    });
+
+    document.getElementById('open-measure-modal-btn').addEventListener('click', () => openMeasureModal(null));
+
+    document.querySelectorAll('.detail-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.detailTab = btn.dataset.detailTab;
+        saveState();
+        renderDetail();
+      });
+    });
+
+    document.getElementById('open-add-child-btn').addEventListener('click', () => {
+      refreshFamilyDatalist();
+      document.getElementById('child-modal-title').textContent = '새 아이 등록';
+      document.getElementById('c-edit-id').value = '';
+      document.getElementById('child-form').reset();
+      document.getElementById('c-birth').max = localDateStr();
+      if (state.selectedFamily !== '전체') document.getElementById('c-family').value = state.selectedFamily;
+      openModal('child-modal');
+    });
+
+    document.getElementById('rename-family-btn').addEventListener('click', () => {
+      if (state.selectedFamily === '전체') return;
+      document.getElementById('rf-new-name').value = state.selectedFamily;
+      openModal('rename-family-modal');
+    });
+
+    document.getElementById('rename-family-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const oldName = state.selectedFamily;
+      const newName = document.getElementById('rf-new-name').value.trim().slice(0, 30);
+      if (!newName || oldName === '전체' || newName === oldName) { closeAllModals(); return; }
+      if (newName === '전체') { showToast('"전체"는 가족 이름으로 쓸 수 없습니다.'); return; }
+      const doRename = () => {
+        state.children.forEach((c) => { if (c.family === oldName) c.family = newName; });
+        state.selectedFamily = newName;
+        saveState();
+        closeAllModals();
+        renderView();
+        showToast(`"${oldName}" 이름이 "${newName}"(으)로 변경되었습니다.`);
+      };
+      if (state.children.some((c) => c.family === newName)) {
+        askConfirm('같은 이름의 가족이 이미 있어요', `"${oldName}" 아이들이 기존 "${newName}" 가족에 합쳐집니다. 계속할까요?`, '합치기', doRename);
+      } else {
+        doRename();
+      }
+    });
+
+    document.getElementById('detail-edit-child-btn').addEventListener('click', () => {
+      const child = state.children.find((c) => c.id === state.selectedChildId);
+      if (!child) return;
+      refreshFamilyDatalist();
+      document.getElementById('child-modal-title').textContent = '아이 정보 수정';
+      document.getElementById('c-edit-id').value = child.id;
+      document.getElementById('c-name').value = child.name;
+      document.getElementById('c-family').value = child.family;
+      document.getElementById('c-gender').value = child.gender;
+      document.getElementById('c-birth').value = child.birthDate;
+      document.getElementById('c-birth').max = localDateStr();
+      openModal('child-modal');
+    });
+
+    document.getElementById('detail-delete-child-btn').addEventListener('click', () => requestPinThen('delete-child', '아이 삭제 비밀번호 확인'));
+
+    document.getElementById('pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.submitter || document.querySelector('#pin-form button[type=submit]');
+      btn.disabled = true;
+      const seed = await decryptSeed(document.getElementById('pin-input').value.trim()).catch(() => null);
+      btn.disabled = false;
+      if (!seed) {
+        document.getElementById('pin-error').classList.remove('hidden');
+        return;
+      }
+      seedChildren = seed;
+      const act = pendingPinAction;
+      pendingPinAction = null;
+      closeAllModals();
+      runPinAction(act);
+    });
+
+    document.querySelectorAll('.close-modal-btn').forEach((btn) => btn.addEventListener('click', closeAllModals));
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const fn = pendingConfirm;
+      closeAllModals();
+      if (fn) fn();
+    });
+
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAllModals(); });
+
+    document.getElementById('child-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('c-edit-id').value;
+      const name = document.getElementById('c-name').value.trim().slice(0, 30);
+      const family = document.getElementById('c-family').value.trim().slice(0, 30);
+      const gender = document.getElementById('c-gender').value === 'F' ? 'F' : 'M';
+      const birthDate = document.getElementById('c-birth').value;
+
+      if (!name || !family) return;
+      if (family === '전체') { showToast('"전체"는 가족 이름으로 쓸 수 없습니다.'); return; }
+      if (!isValidDateStr(birthDate) || birthDate > localDateStr()) {
+        showToast('생년월일을 확인해주세요.');
+        return;
+      }
+
+      if (editId) {
+        const target = state.children.find((c) => c.id === editId);
+        if (target) Object.assign(target, { name, family, gender, birthDate });
+        showToast('아이 정보가 수정되었습니다.');
+      } else {
+        const newChild = { id: uid('c'), name, family, gender, birthDate, completedHealth: [], records: [] };
+        state.children.push(newChild);
+        state.selectedChildId = newChild.id;
+        state.detailTab = 'growth';
+        showToast(`${name} 어린이가 등록되었습니다.`);
+      }
+      saveState();
+      closeAllModals();
+      renderView();
+    });
+
+    document.getElementById('measure-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const child = state.children.find((c) => c.id === state.selectedChildId);
+      if (!child) return;
+
+      const editId = document.getElementById('m-edit-id').value;
+      const date = document.getElementById('m-date').value;
+      const height = toNumOrNull(document.getElementById('m-height').value.trim());
+      const weight = toNumOrNull(document.getElementById('m-weight').value.trim());
+      const foot = toNumOrNull(document.getElementById('m-foot').value.trim());
+      const head = toNumOrNull(document.getElementById('m-head').value.trim());
+      const note = document.getElementById('m-note').value.trim().slice(0, 100);
+
+      if (!isValidDateStr(date)) { showToast('측정 날짜를 확인해주세요.'); return; }
+      if (date < child.birthDate) { showToast('측정 날짜가 생년월일보다 빠릅니다.'); return; }
+      if (date > localDateStr()) { showToast('미래 날짜는 입력할 수 없습니다.'); return; }
+      if (height === null && weight === null && foot === null && head === null) {
+        showToast('키, 몸무게, 발사이즈, 머리둘레 중 최소 1개는 입력해주세요.');
+        return;
+      }
+
+      if (editId) {
+        const rec = child.records.find((r) => r.id === editId);
+        if (rec) Object.assign(rec, { date, height, weight, foot, head, note });
+      } else {
+        child.records.push({ id: uid('r'), date, height, weight, foot, head, note });
+      }
+      saveState();
+      closeAllModals();
+      renderDetail();
+      showToast(editId ? '기록이 수정되었습니다.' : '성장 기록이 저장되었습니다.');
+    });
+
+    document.getElementById('metric-tab-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.metric-btn');
+      if (!btn) return;
+      state.activeMetric = btn.dataset.metric;
+      saveState();
+      renderDetail();
+    });
+
+    document.getElementById('chart-mode-bar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chart-mode-btn');
+      if (!btn) return;
+      state.chartMode = btn.dataset.chartMode;
+      saveState();
+      renderDetail();
+    });
+
+    document.getElementById('xaxis-mode-select').addEventListener('change', (e) => {
+      state.xAxisMode = e.target.value === 'date' ? 'date' : 'age';
+      saveState();
+      renderDetail();
+    });
+
+    document.getElementById('show-standard-toggle').addEventListener('change', (e) => {
+      state.showStandard = e.target.checked;
+      saveState();
+      renderDetail();
+    });
+
+    document.getElementById('select-siblings-btn').addEventListener('click', () => {
+      const child = state.children.find((c) => c.id === state.selectedChildId);
+      if (!child) return;
+      const siblings = state.children.filter((c) => c.id !== child.id && c.family === child.family).map((c) => c.id);
+      if (siblings.length === 0) {
+        showToast(`${child.family}에 등록된 다른 형제·자매가 없습니다.`);
+        return;
+      }
+      state.overlayChildIds = siblings;
+      state.xAxisMode = 'age';
+      saveState();
+      renderDetail();
+      showToast(`${child.family} 형제·자매 그래프를 월령 기준으로 겹쳤습니다.`);
+    });
+
+    document.getElementById('select-all-overlay-btn').addEventListener('click', () => {
+      const child = state.children.find((c) => c.id === state.selectedChildId);
+      if (!child) return;
+      state.overlayChildIds = state.children.filter((c) => c.id !== child.id).map((c) => c.id);
+      state.xAxisMode = 'age';
+      saveState();
+      renderDetail();
+      showToast('모든 친척 아이들 그래프를 겹쳐 그렸습니다.');
+    });
+
+    document.getElementById('clear-overlay-btn').addEventListener('click', () => {
+      state.overlayChildIds = [];
+      saveState();
+      renderDetail();
+    });
+
+    document.addEventListener('change', (e) => {
+      const chk = e.target.closest('[data-action="toggle-health"]');
+      if (!chk) return;
+      const child = state.children.find((c) => c.id === state.selectedChildId);
+      if (!child) return;
+      const hid = chk.dataset.id;
+      if (chk.checked) {
+        if (!child.completedHealth.includes(hid)) child.completedHealth.push(hid);
+      } else {
+        child.completedHealth = child.completedHealth.filter((x) => x !== hid);
+      }
+      saveState();
+      renderDetail();
+    });
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+
+      if (action === 'filter-family') {
+        state.selectedFamily = btn.dataset.family;
+        saveState();
+        renderHome();
+      } else if (action === 'open-child' || action === 'open-child-health') {
+        state.selectedChildId = btn.dataset.id;
+        state.detailTab = action === 'open-child' ? 'growth' : 'health';
+        state.overlayChildIds = [];
+        saveState();
+        renderView();
+        window.scrollTo(0, 0);
+      } else if (action === 'toggle-overlay') {
+        const oid = btn.dataset.id;
+        if (state.overlayChildIds.includes(oid)) {
+          state.overlayChildIds = state.overlayChildIds.filter((id) => id !== oid);
+        } else {
+          state.overlayChildIds.push(oid);
+        }
+        saveState();
+        renderDetail();
+      } else if (action === 'edit-record') {
+        const child = state.children.find((c) => c.id === state.selectedChildId);
+        const rec = child && child.records.find((r) => r.id === btn.dataset.id);
+        if (rec) openMeasureModal(rec);
+      } else if (action === 'delete-record') {
+        const child = state.children.find((c) => c.id === state.selectedChildId);
+        const rec = child && child.records.find((r) => r.id === btn.dataset.id);
+        if (!rec) return;
+        askConfirm('이 기록을 삭제할까요?', `${rec.date} 측정 기록이 삭제됩니다.`, '삭제', () => {
+          child.records = child.records.filter((r) => r.id !== rec.id);
+          saveState();
+          renderDetail();
+          showToast('기록이 삭제되었습니다.');
+        });
+      }
+    });
+
+    document.getElementById('open-guide-btn').addEventListener('click', openGuide);
+    document.getElementById('guide-banner').addEventListener('click', openGuide);
+
+    function unlockApp() {
+      document.body.classList.remove('locked');
+      document.getElementById('gate').classList.add('hidden');
+      saveState();
+      renderView();
+      if (!isGuideSeen()) setTimeout(openGuide, 250);
+    }
+
+    document.getElementById('lock-btn').addEventListener('click', () => {
+      try { localStorage.removeItem(GATE_KEY); } catch (e) {}
+      closeAllModals();
+      document.body.classList.add('locked');
+      document.getElementById('gate-input').value = '';
+      document.getElementById('gate').classList.remove('hidden');
+    });
+
+    document.getElementById('gate-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('gate-input');
+      const btn = document.getElementById('gate-submit');
+      const errEl = document.getElementById('gate-error');
+      btn.disabled = true;
+      btn.textContent = '확인 중…';
+      let seed = null;
+      try {
+        seed = await decryptSeed(input.value.trim());
+        errEl.textContent = '비밀번호가 올바르지 않습니다.';
+      } catch (err) {
+        errEl.textContent = '이 브라우저는 암호 해제를 지원하지 않아요. https 주소로 접속해주세요.';
+      }
+      btn.disabled = false;
+      btn.textContent = '들어가기';
+      if (!seed) {
+        errEl.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+        return;
+      }
+      seedChildren = seed;
+      applySeed();
+      document.getElementById('gate-error').classList.add('hidden');
+      if (document.getElementById('gate-remember').checked) {
+        try { localStorage.setItem(GATE_KEY, '1'); } catch (err) {}
+      }
+      input.blur();
+      unlockApp();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      let remembered = false;
+      try { remembered = localStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
+      // 기억된 기기라도 아직 기본 아이 정보를 받지 않았다면 비밀번호를 한 번 더 받음
+      if (remembered && (state.seedVersion || 0) >= SEED_VERSION) unlockApp();
+      else setTimeout(() => document.getElementById('gate-input').focus(), 100);
+    });
+  </script>
+</body>
+</html>
