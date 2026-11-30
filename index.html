@@ -466,10 +466,14 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 06:51:07</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 06:56:24</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="open-sync-btn" type="button" aria-label="깃헙 자동 저장" class="relative w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15a4.5 4.5 0 004.5 4.5H18a3.75 3.75 0 001.332-7.257 3 3 0 00-3.758-3.848 5.25 5.25 0 00-10.233 2.33A4.502 4.502 0 002.25 15z" /></svg>
+          <span id="sync-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-slate-300"></span>
+        </button>
         <button id="open-guide-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-2 text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl">
           <span class="w-4 h-4 rounded-full bg-teal-600 text-white text-[10px] flex items-center justify-center">?</span>
           <span>사용법</span>
@@ -871,6 +875,40 @@
   </div>
 
   <!-- Modal: Generic Confirm -->
+  <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">깃헙 자동 저장</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="rounded-xl bg-slate-50 p-3 text-sm">
+        <p id="sync-modal-status" class="font-bold text-slate-900"></p>
+        <p id="sync-modal-sub" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">기록을 비밀번호로 암호화해서 깃헙 저장소에 자동 저장해요. 다른 폰에서 열어도 같은 기록이 보여요. 토큰이 없는 폰은 불러오기만 돼요.</p>
+      <form id="sync-form" class="space-y-2">
+        <label class="block text-xs font-semibold text-slate-600">깃헙 토큰 <span class="text-slate-400">저장하려면 필요</span></label>
+        <input id="sync-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="github_pat_…" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <div class="flex gap-2 justify-end pt-1">
+          <button id="sync-token-clear" type="button" class="px-3 py-2 text-sm font-medium text-slate-500 hover:bg-slate-100 rounded-xl">토큰 지우기</button>
+          <button id="sync-now-btn" type="button" class="px-3 py-2 text-sm font-semibold text-teal-700 bg-teal-50 rounded-xl">지금 동기화</button>
+          <button type="submit" class="px-4 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl">저장</button>
+        </div>
+      </form>
+      <details class="text-xs text-slate-500">
+        <summary class="font-semibold text-slate-600 cursor-pointer">토큰 만드는 법</summary>
+        <ol class="list-decimal pl-4 mt-2 space-y-1 leading-relaxed">
+          <li>github.com → Settings → Developer settings → Fine-grained tokens → Generate new token</li>
+          <li>Repository access: Only select → <b>hh</b></li>
+          <li>Permissions → Contents: <b>Read and write</b></li>
+          <li>만든 토큰(github_pat_…)을 위 칸에 붙여넣기</li>
+        </ol>
+      </details>
+    </div>
+  </div>
+
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 p-5 space-y-4">
       <h3 id="confirm-title" class="text-base font-bold text-slate-900">확인</h3>
@@ -1142,7 +1180,8 @@
           weight: toNumOrNull(r.weight),
           foot: toNumOrNull(r.foot),
           head: toNumOrNull(r.head),
-          note: String(r.note || '').slice(0, 100)
+          note: String(r.note || '').slice(0, 100),
+          updatedAt: Number(r.updatedAt) || 0
         }));
       return {
         id: String(raw.id || uid('c')).slice(0, 40),
@@ -1152,7 +1191,8 @@
         birthDate,
         completedHealth: [...migrated].filter((h) => validIds.has(h) || h.startsWith('flu_')),
         vaccinationRecords: normalizeVaccineRecords(raw.vaccinationRecords, birthDate),
-        records
+        records,
+        updatedAt: Number(raw.updatedAt) || 0
       };
     }
 
@@ -1191,7 +1231,12 @@
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
-    function saveState() {
+    function saveState(opts) {
+      if (typeof syncReady !== 'undefined' && syncReady) { // 자동 저장 준비 후에만
+        const changed = !(opts && opts.noStamp) && stampChanges();
+        if (opts && opts.noStamp) takeSnapshot();
+        if (changed) scheduleSync();
+      }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
@@ -2425,7 +2470,7 @@
     }
 
     // ---------- 모달 ----------
-    const MODAL_IDS = ['measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal', 'duplicate-modal', 'vaccine-modal'];
+    const MODAL_IDS = ['sync-modal', 'measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal', 'duplicate-modal', 'vaccine-modal'];
     function openModal(id) {
       document.getElementById(id).classList.remove('hidden');
       document.body.style.overflow = 'hidden';
@@ -3086,6 +3131,8 @@
       saveState();
       renderView();
       if (!isGuideSeen()) setTimeout(openGuide, 250);
+      takeSnapshot();
+      setTimeout(syncNow, 300);
     }
 
     document.getElementById('gate-form').addEventListener('submit', async (e) => {
@@ -3111,6 +3158,7 @@
         return;
       }
       seedChildren = seed;
+      sessionPw = input.value.trim();
       applySeed();
       document.getElementById('gate-error').classList.add('hidden');
       if (document.getElementById('gate-remember').checked) {
@@ -3118,6 +3166,227 @@
       }
       input.blur();
       unlockApp();
+    });
+
+
+    // ================= 깃헙 자동 저장 (암호화) =================
+    const SYNC_REPO = 'socialm2/hh';
+    const SYNC_PATH = 'data/sync.json';
+    const SYNC_TOKEN_KEY = 'family_growth_tracker_gh_token';
+    const SYNC_META_KEY = 'family_growth_tracker_sync_meta';
+    var sessionPw = null;
+    var syncSnap = null;
+    var syncTimer = null;
+    var syncBusy = false;
+    var syncAgain = false;
+    var syncKeyCache = { salt: null, key: null };
+    var syncState = { status: 'off', at: null, msg: '' };
+    var syncReady = true;
+
+    const syncToken = () => { try { return localStorage.getItem(SYNC_TOKEN_KEY) || ''; } catch (e) { return ''; } };
+    const syncPw = () => { if (sessionPw) return sessionPw; try { return localStorage.getItem(GATE_PW_KEY); } catch (e) { return null; } };
+
+    // 저장할 데이터만 (화면 상태 제외)
+    function dataPart(st) {
+      return {
+        children: st.children || [], archived: st.archived || [], families: st.families || [],
+        familiesUpdatedAt: st.familiesUpdatedAt || 0, deletedIds: st.deletedIds || [], deletedRecordIds: st.deletedRecordIds || []
+      };
+    }
+    const stripRec = (r) => { const { updatedAt, ...x } = r; return JSON.stringify(x); };
+    const stripChild = (c) => { const { updatedAt, records, ...x } = c; return JSON.stringify(x); };
+
+    function takeSnapshot() {
+      const kids = {};
+      state.children.forEach((c) => {
+        const recs = {}; c.records.forEach((r) => { recs[r.id] = stripRec(r); });
+        kids[c.id] = { body: stripChild(c), recs };
+      });
+      syncSnap = { kids, fam: JSON.stringify(state.families || []), arch: (state.archived || []).length, del: (state.deletedIds || []).length };
+    }
+
+    // 바뀐 아이·기록에 시각 표시, 지운 기록은 기억 → 다른 기기와 합칠 때 사용
+    function stampChanges() {
+      if (!syncSnap) { takeSnapshot(); return false; }
+      const now = Date.now();
+      let changed = false;
+      const tomb = new Set(state.deletedRecordIds || []);
+      state.children.forEach((c) => {
+        const prev = syncSnap.kids[c.id];
+        if (!prev || prev.body !== stripChild(c)) { c.updatedAt = now; changed = true; }
+        const seen = new Set();
+        c.records.forEach((r) => {
+          seen.add(r.id);
+          if (!prev || prev.recs[r.id] !== stripRec(r)) { r.updatedAt = now; changed = true; }
+        });
+        if (prev) Object.keys(prev.recs).forEach((id) => { if (!seen.has(id)) { tomb.add(id); changed = true; } });
+      });
+      if (Object.keys(syncSnap.kids).some((id) => !state.children.some((c) => c.id === id))) changed = true;
+      if (JSON.stringify(state.families || []) !== syncSnap.fam) { state.familiesUpdatedAt = now; changed = true; }
+      if ((state.archived || []).length !== syncSnap.arch || (state.deletedIds || []).length !== syncSnap.del) changed = true;
+      state.deletedRecordIds = [...tomb];
+      takeSnapshot();
+      return changed;
+    }
+
+    // 두 기기 데이터 합치기: 아이·기록은 id로 합치고 더 최근에 고친 쪽을 씀
+    function mergeData(a, b) {
+      const tomb = new Set([...(a.deletedRecordIds || []), ...(b.deletedRecordIds || [])]);
+      const deleted = new Set([...(a.deletedIds || []), ...(b.deletedIds || [])]);
+      const archived = new Map();
+      [...(a.archived || []), ...(b.archived || [])].forEach((c) => { if (c && c.id && !archived.has(c.id)) archived.set(c.id, c); });
+      const kids = new Map();
+      const order = [];
+      [a.children || [], b.children || []].forEach((list) => list.forEach((c) => {
+        if (!kids.has(c.id)) { kids.set(c.id, c); order.push(c.id); return; }
+        const x = kids.get(c.id);
+        const base = (c.updatedAt || 0) > (x.updatedAt || 0) ? c : x;
+        const recs = new Map();
+        [...x.records, ...c.records].forEach((r) => {
+          const o = recs.get(r.id);
+          if (!o || (r.updatedAt || 0) > (o.updatedAt || 0)) recs.set(r.id, r);
+        });
+        kids.set(c.id, { ...base, records: [...recs.values()].sort((p, q) => (p.date < q.date ? -1 : p.date > q.date ? 1 : 0)) });
+      }));
+      const children = order.map((id) => kids.get(id))
+        .filter((c) => !archived.has(c.id) && !deleted.has(c.id))
+        .map((c) => ({ ...c, records: c.records.filter((r) => !tomb.has(r.id)) }));
+      const famBase = (b.familiesUpdatedAt || 0) > (a.familiesUpdatedAt || 0) ? b : a;
+      const families = [...(famBase.families || [])];
+      children.forEach((c) => { if (!families.includes(c.family)) families.push(c.family); });
+      return {
+        children, archived: [...archived.values()], families,
+        familiesUpdatedAt: Math.max(a.familiesUpdatedAt || 0, b.familiesUpdatedAt || 0),
+        deletedIds: [...deleted], deletedRecordIds: [...tomb]
+      };
+    }
+
+    function canon(d) {
+      const sortBy = (arr) => [...arr].sort((p, q) => (String(p.id) < String(q.id) ? -1 : 1));
+      return JSON.stringify({
+        children: sortBy(d.children).map((c) => ({ ...c, records: sortBy(c.records) })),
+        archived: sortBy(d.archived).map((c) => c.id), families: d.families,
+        deletedIds: [...d.deletedIds].sort(), deletedRecordIds: [...d.deletedRecordIds].sort()
+      });
+    }
+
+    const b64e = (bytes) => { let s2 = ''; bytes.forEach((x) => { s2 += String.fromCharCode(x); }); return btoa(s2); };
+    const b64d = (str) => Uint8Array.from(atob(str.replace(/\s/g, '')), (ch) => ch.charCodeAt(0));
+
+    async function syncKey(pw, saltB64) {
+      if (syncKeyCache.salt === saltB64 && syncKeyCache.pw === pw) return syncKeyCache.key;
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(saltB64), iterations: 600000, hash: 'SHA-256' },
+        base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+      syncKeyCache = { salt: saltB64, pw, key };
+      return key;
+    }
+
+    async function ghFetch(method, body) {
+      const headers = { Accept: 'application/vnd.github+json' };
+      const tok = syncToken();
+      if (tok) headers.Authorization = `Bearer ${tok}`;
+      if (body) headers['Content-Type'] = 'application/json';
+      return fetch(`https://api.github.com/repos/${SYNC_REPO}/contents/${SYNC_PATH}${method === 'GET' ? '?ref=main&t=' + Date.now() : ''}`,
+        { method, headers, cache: 'no-store', body: body ? JSON.stringify(body) : undefined });
+    }
+
+    async function readRemote(pw) {
+      const res = await ghFetch('GET');
+      if (res.status === 404) return { sha: null, data: null, salt: null };
+      if (!res.ok) throw new Error('read ' + res.status);
+      const j = await res.json();
+      const file = JSON.parse(new TextDecoder().decode(b64d(j.content)));
+      const key = await syncKey(pw, file.salt);
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(file.iv) }, key, b64d(file.ct));
+      return { sha: j.sha, data: JSON.parse(new TextDecoder().decode(plain)).data, salt: file.salt };
+    }
+
+    async function writeRemote(pw, data, sha, salt) {
+      const saltB64 = salt || b64e(crypto.getRandomValues(new Uint8Array(16)));
+      const key = await syncKey(pw, saltB64);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key,
+        new TextEncoder().encode(JSON.stringify({ savedAt: Date.now(), data }))));
+      const file = JSON.stringify({ format: 1, salt: saltB64, iv: b64e(iv), ct: b64e(ct) });
+      const res = await ghFetch('PUT', { message: '기록 자동 저장', content: b64e(new TextEncoder().encode(file)), branch: 'main', ...(sha ? { sha } : {}) });
+      if (!res.ok) { const e = new Error('write ' + res.status); e.status = res.status; throw e; }
+    }
+
+    function setSync(status, msg) {
+      syncState = { status, at: status === 'ok' ? new Date() : syncState.at, msg: msg || '' };
+      renderSyncStatus();
+    }
+
+    function renderSyncStatus() {
+      const dot = document.getElementById('sync-dot');
+      const colors = { off: 'bg-slate-300', busy: 'bg-amber-400', ok: 'bg-emerald-500', read: 'bg-sky-400', err: 'bg-rose-500' };
+      dot.className = `absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${colors[syncState.status] || colors.off}`;
+      const t = syncState.at ? `${String(syncState.at.getHours()).padStart(2, '0')}:${String(syncState.at.getMinutes()).padStart(2, '0')}` : '';
+      const label = { off: '자동 저장 꺼짐', busy: '저장 중…', ok: `저장됨 ${t}`, read: `불러옴 ${t} · 이 폰은 저장 안 됨`, err: '저장 실패' }[syncState.status];
+      document.getElementById('sync-modal-status').textContent = label;
+      document.getElementById('sync-modal-sub').textContent = syncState.msg || (syncToken() ? '토큰 등록됨 · 기록하면 몇 초 뒤 자동 저장' : '토큰이 없어 다른 기기 기록을 불러오기만 해요');
+    }
+
+    function scheduleSync() {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => syncNow(), 2500);
+    }
+
+    async function syncNow() {
+      const pw = syncPw();
+      if (!pw || !window.crypto || !crypto.subtle || document.body.classList.contains('locked')) return;
+      if (syncBusy) { syncAgain = true; return; }
+      syncBusy = true;
+      setSync('busy');
+      try {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const remote = await readRemote(pw);
+          const local = dataPart(state);
+          const merged = remote.data ? mergeData(local, remote.data) : local;
+          if (canon(merged) !== canon(local)) {
+            Object.assign(state, merged);
+            getFamilies();
+            if (state.selectedChildId && !state.children.some((c) => c.id === state.selectedChildId)) state.selectedChildId = null;
+            saveState({ noStamp: true });
+            if (!document.body.classList.contains('locked')) renderView();
+          }
+          const needPush = !remote.data || canon(merged) !== canon(mergeData(remote.data, remote.data));
+          if (!needPush) { setSync(syncToken() ? 'ok' : 'read'); break; }
+          if (!syncToken()) { setSync('read'); break; }
+          try { await writeRemote(pw, dataPart(state), remote.sha, remote.salt); setSync('ok'); break; }
+          catch (e) { if (e.status === 409 || e.status === 422) continue; throw e; }
+        }
+      } catch (e) {
+        const st = String(e.message || '');
+        setSync('err', st.includes('401') || st.includes('403') ? '토큰이 맞지 않거나 권한이 없어요' : st.includes('OperationError') || e.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요' : '인터넷 연결을 확인해주세요');
+      }
+      syncBusy = false;
+      if (syncAgain) { syncAgain = false; scheduleSync(); }
+    }
+
+    document.getElementById('open-sync-btn').addEventListener('click', () => {
+      closeAllModals();
+      document.getElementById('sync-token').value = syncToken();
+      renderSyncStatus();
+      openModal('sync-modal');
+    });
+    document.getElementById('sync-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = document.getElementById('sync-token').value.trim();
+      try { if (v) localStorage.setItem(SYNC_TOKEN_KEY, v); else localStorage.removeItem(SYNC_TOKEN_KEY); } catch (err) {}
+      renderSyncStatus();
+      syncNow();
+    });
+    document.getElementById('sync-token-clear').addEventListener('click', () => {
+      try { localStorage.removeItem(SYNC_TOKEN_KEY); } catch (err) {}
+      document.getElementById('sync-token').value = '';
+      renderSyncStatus();
+    });
+    document.getElementById('sync-now-btn').addEventListener('click', () => syncNow());
+    let lastVisibleSync = 0;
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && Date.now() - lastVisibleSync > 30000) { lastVisibleSync = Date.now(); syncNow(); }
     });
 
     if (window.matchMedia) {
