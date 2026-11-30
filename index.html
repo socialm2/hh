@@ -105,7 +105,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">업데이트 26.11.30 15:02:07</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.11.30 15:06:32</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -253,6 +253,7 @@
 
         <!-- 2) SUMMARY NUMBERS BELOW GRAPH -->
         <div id="detail-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4"></div>
+        <p id="size-suggest" class="px-1 -mt-1.5 text-[11px] text-slate-400"></p>
 
         <!-- 3) MEASUREMENT HISTORY TABLE -->
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
@@ -336,7 +337,7 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">발사이즈 (mm)</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">발사이즈 (맨발, mm)</label>
             <input id="m-foot" type="number" step="1" min="60" max="300" placeholder="예: 155" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
           </div>
           <div>
@@ -478,18 +479,21 @@
           <div><b>집 만들고 아이 등록</b> — 오른쪽 위 <b>[+ 집 만들기]</b>로 집(우리집, 처제네…)을 만들고, 그 집을 눌러 들어가 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-          <div><b>키·몸무게 기록</b> — 아이 카드를 누르고 <b>[+ 기록 입력]</b>. 아는 값만 넣어도 돼요. 잘못 넣은 건 기록 목록의 <b>수정</b>으로 고쳐요.</div></li>
+          <div><b>키·몸무게 기록</b> — 아이 카드를 누르고 <b>[+ 기록]</b>. 아는 값만 넣어도 돼요. 고칠 땐 아래 <b>기록</b>을 펼쳐 해당 줄을 눌러요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
-          <div><b>그래프 읽기</b> — 점선은 국가 성장도표(3·50·97%). <b>백분위 70%</b> = 또래 100명 중 70명보다 크다는 뜻(큰 쪽부터 약 31번째). 50%가 한가운데예요.</div></li>
+          <div><b>발사이즈는 맨발로</b> — 뒤꿈치부터 가장 긴 발가락까지 맨발 길이(mm)를 재서 넣어요. 신발·옷 치수는 앱이 여유를 더해 작은 글씨로 추천해줘요(브랜드마다 다르니 참고만).</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">4</span>
-          <div><b>형제·친척 비교</b> — 그래프 아래 <b>[같은 집 형제 겹치기]</b>나 아이 이름을 눌러 같은 월령끼리 겹쳐 봐요.</div></li>
+          <div><b>그래프 읽기</b> — 점선은 국가 성장도표 3%·97% 선이에요. <b>백분위 70%</b> = 또래 100명 중 70명보다 크다는 뜻. 그래프 아래 버튼으로 기간을 바꿔요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">5</span>
-          <div><b>검진·접종 체크</b> — 아이 화면의 <b>[검진·접종]</b> 탭에서 끝난 항목을 체크해요. 시기가 된 항목은 첫 화면 아래 알림에 떠요.</div></li>
+          <div><b>형제·친척 비교</b> — 그래프 위 <b>같이 보기</b>에서 아이 이름을 누르면 같은 개월끼리 겹쳐 봐요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">6</span>
+          <div><b>검진·접종 체크</b> — 아이 화면의 <b>[검진·접종]</b> 탭에서 끝난 항목을 체크해요. 시기가 된 항목은 첫 화면 아래 알림에 떠요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">7</span>
           <div><b>홈 화면에 앱처럼 추가</b> — 아이폰 사파리: 공유 버튼 → <b>홈 화면에 추가</b>. 안드로이드 크롬: ⋮ → <b>홈 화면에 추가</b>.</div></li>
         <li class="list-none">      <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900 leading-relaxed">
         ⚠️ 기록은 <b>이 휴대폰 브라우저에만</b> 저장돼요. 휴대폰을 바꾸거나 인터넷 사용 기록을 지우면 사라질 수 있어요. 검진·접종 기간은 참고용이니 정확한 건 건강iN·예방접종도우미에서 확인하세요.
@@ -1084,7 +1088,8 @@
           const wPct = lw ? calcPercentile('weight', c.gender, c.birthDate, lw.date, lw.value) : null;
           const dueCount = getChildAlerts(c).filter((a) => a.status === 'due' || a.status === 'overdue').length;
           const bDays = getDaysUntilBirthday(c.birthDate);
-          const extra = [lf ? `발 ${lf.value}mm` : '', lhd ? `머리 ${lhd.value}cm` : ''].filter(Boolean).join(' · ');
+          const sug = sizeSuggestion(c);
+          const extra = [lf ? `발 ${lf.value}mm` : '', lhd ? `머리 ${lhd.value}cm` : '', sug ? `추천 ${sug}` : ''].filter(Boolean).join(' · ');
           return `
             <button type="button" data-action="open-child" data-id="${esc(c.id)}"
               class="text-left bg-white rounded-2xl border border-slate-200 hover:border-teal-400 p-4 transition">
@@ -1228,6 +1233,9 @@
           </button>`;
       }).join('');
 
+      const sug = sizeSuggestion(child);
+      document.getElementById('size-suggest').textContent = sug ? `추천 ${sug} · 브랜드마다 달라요` : '';
+
       renderHistoryTable(child);
     }
 
@@ -1265,6 +1273,31 @@
       if (span <= 24) return 3;
       if (span <= 72) return 6;
       return 12;
+    }
+
+    // 옷·신발 사이즈 제안 (참고용)
+    // 옷: 국내 숫자 치수는 대략 '치수-10 ~ 치수+2cm' 키에 맞음, 호수는 흔한 표기(100=5호, 110=7호, 120=9호…)로 환산 — 브랜드마다 다름
+    // 신발: 맨발 길이 + 여유 5~10mm (엄지 끝에 손가락 하나쯤), 5mm 단위로 올림
+    function sizeSuggestion(child) {
+      const lh = getLatestMetric(child, 'height');
+      const lf = getLatestMetric(child, 'foot');
+      const parts = [];
+      if (lh) {
+        const sizes = [];
+        for (let sz = 70; sz <= 170; sz += 10) if (lh.value >= sz - 10 && lh.value <= sz + 2) sizes.push(sz);
+        if (sizes.length) {
+          const ho = (sz) => (sz >= 90 ? `${(sz - 90) / 5 + 3}호` : '');
+          const lo = sizes[0]; const hi = sizes[sizes.length - 1];
+          const hoTxt = [ho(lo), ho(hi)].filter(Boolean);
+          parts.push(`옷 ${lo === hi ? lo : lo + '~' + hi}${hoTxt.length ? ` (${[...new Set(hoTxt)].join('~')})` : ''}`);
+        }
+      }
+      if (lf) {
+        const up5 = (v) => Math.ceil(v / 5) * 5;
+        const a = up5(lf.value + 5); const b = up5(lf.value + 10);
+        parts.push(`신발 ${a === b ? a : a + '~' + b}mm`);
+      }
+      return parts.join(' · ');
     }
 
     function buildStandardDatasets(metric, gender, fromMonth, toMonth) {
@@ -1704,39 +1737,6 @@
         const hits = (r) => boxes.some((b) => r.x < b.x + b.w && r.x + r.w > b.x && r.y < b.y + b.h && r.y + r.h > b.y);
         const inside = (r) => r.x >= chartArea.left && r.x + r.w <= chartArea.right && r.y >= chartArea.top - 22 && r.y + r.h <= chartArea.bottom;
         ctx.save();
-        const multi = chart.data.datasets.filter((d) => !d.isStandardLine).length > 1;
-
-        // 1) 아이 최신 값 라벨 (겹치면 위→아래→왼쪽 순으로 자리 찾고, 없으면 생략)
-        chart.data.datasets.forEach((ds, dsIdx) => {
-          if (ds.isStandardLine) return;
-          const meta = chart.getDatasetMeta(dsIdx);
-          if (meta.hidden || !ds.data.length) return;
-          const pt = meta.data[ds.data.length - 1];
-          if (!pt || isNaN(pt.x) || isNaN(pt.y)) return;
-          const raw = ds.data[ds.data.length - 1];
-          const val = ds.isPctMode ? `${raw.y}%` : `${raw.rawVal}${ds.unitStr}`;
-          const tag = val;
-          ctx.font = '700 12px Inter, sans-serif';
-          const w = ctx.measureText(tag).width + 14;
-          const h = 22;
-          const cx = Math.max(chartArea.left + 2, Math.min(pt.x - w / 2, chartArea.right - w - 2));
-          const cands = [
-            { x: cx, y: pt.y - h - 9, w, h },
-            { x: cx, y: pt.y + 9, w, h },
-            { x: pt.x - w - 10, y: pt.y - h / 2, w, h }
-          ];
-          const spot = cands.find((r) => inside(r) && !hits(r));
-          if (!spot) return;
-          boxes.push(spot);
-          ctx.fillStyle = ds.borderColor;
-          ctx.beginPath();
-          if (ctx.roundRect) ctx.roundRect(spot.x, spot.y, w, h, 7); else ctx.rect(spot.x, spot.y, w, h);
-          ctx.fill();
-          ctx.fillStyle = th.labelText;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(tag, spot.x + w / 2, spot.y + h / 2 + 0.5);
-        });
 
         // 2) 표준선 이름(3%·50%·97%)은 오른쪽 끝에, 라벨과 겹치면 생략
         chart.data.datasets.forEach((ds, dsIdx) => {
