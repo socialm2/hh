@@ -261,7 +261,7 @@
 
           <!-- Graph Reading Legend & Options -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-100">
-            <p id="chart-caption" class="text-xs text-slate-600 font-medium"></p>
+            <p id="chart-caption" class="hidden"></p>
             <div class="flex items-center gap-2 shrink-0 flex-wrap">
               <select id="xaxis-mode-select" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
                 <option value="age">X축: 생후 월령(개월)</option>
@@ -277,16 +277,16 @@
           <!-- Sibling / Relative Overlay Bar -->
           <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <span class="text-xs font-bold text-slate-700">다른 아이 그래프 겹쳐 보기</span>
+              <span class="text-xs font-bold text-slate-700">겹쳐 보기</span>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <button id="select-siblings-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-teal-200 text-teal-700 hover:bg-teal-50 rounded-lg transition">
-                  같은 집 형제·자매 겹치기
+                  형제
                 </button>
                 <button id="select-all-overlay-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-indigo-200 text-indigo-700 hover:bg-indigo-50 rounded-lg transition">
-                  친척 모두 겹치기
+                  모두
                 </button>
                 <button id="clear-overlay-btn" type="button" class="px-2.5 py-1 text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100 rounded-lg transition">
-                  혼자만 보기
+                  혼자
                 </button>
               </div>
             </div>
@@ -297,8 +297,7 @@
         <!-- 2) SUMMARY NUMBERS BELOW GRAPH -->
         <div class="space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5 px-1">
-            <h3 class="text-sm font-bold text-slate-800">최근 측정 수치 및 백분위 요약</h3>
-            <span class="text-[11px] text-slate-500">백분위 = 또래 100명 중 우리 아이보다 작은(가벼운) 아이 수 · 50% = 중앙값</span>
+            <h3 class="text-sm font-bold text-slate-800">최근 수치</h3>
           </div>
           <div id="detail-summary-cards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
         </div>
@@ -557,7 +556,7 @@
     const STORAGE_KEY = 'family_growth_tracker_v3';
     // 우리집 아이 기본 정보는 가족 비밀번호로 암호화되어 있음 (PBKDF2-SHA256 → AES-256-GCM)
     // 비밀번호는 코드에 없고, 올바른 비밀번호일 때만 복호화(인증 태그 검증)에 성공함
-    const ENCRYPTED_SEED = {"v":1,"iter":600000,"salt":"B/ONMGJ/d79xp24/zB3VGA==","iv":"j4RXJUOrhuNukJoP","ct":"4r9GN+T4XrjUjTxMkss9Pmu5RCddMEa/gsgXecy+ILxhJ+Oy6v1LBR61su45l6YRMzKLOBQ3tn5rElTBvtRJ+Xu9eqHBm7UTXzqAx0lE5gAZcov9qBQK2myIwctNsy59GaZyUGTH4bZSNV+sdjJJdrThrZKllkkFGsbQHhdmIEjvXFGNlsSqCBYDBNtnekgtnKrtdgk//gkX2Xbzi16zWvBrE6mKubinoTXp7Zp7MzWs8hVubArtCRtJ1b+AG3wJ6J21z+ix5jNCh4IGsJt1YzSHKYQaQ/D6u+ktTxuK97V+U56e0w+4wstlwi4qXkgwiPzQYzSoZK/moWBA/pfJi3s9lxAeca0ZFQ=="};
+    const ENCRYPTED_SEED = {"v":1,"iter":600000,"salt":"qJYBCyMevgmoBs6Ypvwm2A==","iv":"lQFICzYx4byUgN8P","ct":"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"};
     const GATE_KEY = 'family_growth_tracker_unlocked';
     const GUIDE_KEY = 'family_growth_tracker_guide_seen';
     const PALETTE = ['#0d9488', '#4f46e5', '#e11d48', '#d97706', '#7c3aed', '#0284c7', '#16a34a'];
@@ -572,9 +571,7 @@
     // 성장도표에서 쓰는 표준 백분위선 (z 값)
     const STD_LINES = [
       { p: 3, z: -1.880794, label: '표준 3%', tag: '3%' },
-      { p: 15, z: -1.036433, label: '표준 15%', tag: '' },
       { p: 50, z: 0, label: '표준 50%(중앙값)', tag: '50%' },
-      { p: 85, z: 1.036433, label: '표준 85%', tag: '' },
       { p: 97, z: 1.880794, label: '표준 97%', tag: '97%' }
     ];
 
@@ -643,7 +640,7 @@
     };
 
     // 처음 열었을 때(또는 초기화 시) 들어가는 기본 데이터
-    const SEED_VERSION = 2;
+    const SEED_VERSION = 3;
     const DEFAULT_STATE = {
       ...DEFAULT_UI,
       seedVersion: 0,
@@ -1157,7 +1154,7 @@
                       ${hPct !== null ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-teal-100 text-teal-800">${pctLabel(hPct)}</span>` : ''}
                     </div>
                     <div class="text-sm font-bold text-slate-900 mt-0.5">${lh ? lh.value + ' cm' : '-'}</div>
-                    <div class="text-[11px] text-slate-500">${hPct !== null ? rankSentence(hPct, METRIC_META.height) : (lh ? '도표 범위 밖' : '미기록')}</div>
+                    <div class="text-[11px] text-slate-500">${lh ? '' : '미기록'}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
                     <div class="flex items-center justify-between">
@@ -1165,7 +1162,7 @@
                       ${wPct !== null ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-indigo-100 text-indigo-800">${pctLabel(wPct)}</span>` : ''}
                     </div>
                     <div class="text-sm font-bold text-slate-900 mt-0.5">${lw ? lw.value + ' kg' : '-'}</div>
-                    <div class="text-[11px] text-slate-500">${wPct !== null ? rankSentence(wPct, METRIC_META.weight) : (lw ? '도표 범위 밖' : '미기록')}</div>
+                    <div class="text-[11px] text-slate-500">${lw ? '' : '미기록'}</div>
                   </div>
                   <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
                     <div class="text-[11px] text-slate-500">발사이즈</div>
@@ -1197,7 +1194,7 @@
       const box = document.getElementById('graph-spotlight');
 
       if (!latest) {
-        box.innerHTML = `<div class="text-xs text-teal-900">아직 <strong>${meta.label}</strong> 기록이 없습니다. 위의 <strong>+ 기록 입력</strong> 버튼으로 첫 기록을 추가해보세요.</div>`;
+        box.innerHTML = `<div class="text-xs text-teal-900">${meta.label} 기록이 아직 없어요.</div>`;
         return;
       }
 
@@ -1205,18 +1202,14 @@
       const diff = latest.prev !== null ? Math.round((latest.value - latest.prev) * 10) / 10 : null;
       const diffStr = diff !== null ? `<span class="ml-1.5 text-xs font-semibold ${diff >= 0 ? 'text-teal-700' : 'text-rose-600'}">(${diff >= 0 ? '+' : ''}${diff}${meta.unit})</span>` : '';
 
-      const meaningText = pct !== null
-        ? `백분위 ${pctLabel(pct)} = 또래 100명 중 약 ${pct}명보다 ${meta.high === '무거움' ? '무거움' : '큼'} · <strong>${rankSentence(pct, meta)}</strong>`
-        : (m === 'foot'
-          ? '발사이즈는 국가 표준도표가 없어 우리 가족·친척 아이들과 성장 추이를 비교합니다.'
-          : `측정 당시 월령이 2017 성장도표 범위(${m === 'head' ? '0~72개월' : '0~227개월'}) 밖이어서 수치 추이로 표시됩니다.`);
+      const meaningText = m === 'foot' ? '발사이즈는 표준도표가 없어요.' : '성장도표 범위 밖 나이예요.';
 
       box.innerHTML = `
         <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="text-sm sm:text-base font-bold text-slate-900">${esc(child.name)} 최근 ${meta.label}: ${latest.value}${meta.unit}${diffStr}</span>
+          <span class="text-sm sm:text-base font-bold text-slate-900">최근 ${meta.label} ${latest.value}${meta.unit}${diffStr}</span>
           ${pct !== null ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-600 text-white">백분위 ${pctLabel(pct)}</span>` : ''}
         </div>
-        <div class="text-xs text-teal-900">${meaningText}</div>
+        ${pct === null ? `<div class="text-xs text-teal-900">${meaningText}</div>` : ''}
       `;
     }
 
@@ -1289,7 +1282,7 @@
           return `
             <button type="button" data-action="toggle-overlay" data-id="${esc(o.id)}"
               class="px-2.5 py-1 text-xs font-semibold rounded-lg border transition ${selected ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300'}">
-              ${esc(o.name)} <span class="opacity-75 text-[10px]">(${esc(o.family)}${isSibling ? '·형제/자매' : ''})</span>
+              ${esc(o.name)} <span class="opacity-75 text-[10px]">(${esc(o.family)})</span>
             </button>
           `;
         }).join('');
@@ -1310,9 +1303,9 @@
         let subHtml = '<span class="text-slate-400">기록 없음</span>';
         if (!latest && m !== 'foot') {
           const lms = getLms(m, child.gender, calcFullMonths(child.birthDate));
-          if (lms) subHtml = `<span class="text-slate-500">지금 또래 중앙값 <b class="text-slate-700">${Math.round(lms[1] * 10) / 10}${meta.unit}</b></span><br/><span class="text-slate-400">"+ 기록 입력"으로 재보세요</span>`;
+          if (lms) subHtml = `<span class="text-slate-500">또래 중앙값 ${Math.round(lms[1] * 10) / 10}${meta.unit}</span>`;
         } else if (!latest) {
-          subHtml = '<span class="text-slate-400">"+ 기록 입력"으로 재보세요</span>';
+          subHtml = '';
         }
 
         if (latest) {
@@ -1325,22 +1318,20 @@
                   <div class="h-full bg-teal-500 rounded-full" style="width: ${pct}%"></div>
                 </div>
                 <div class="flex justify-between text-[10px] text-slate-400 mt-0.5">
-                  <span>${meta.low}</span><span>중앙(50%)</span><span>${meta.high}</span>
+                  <span>3%</span><span>50%</span><span>97%</span>
                 </div>
               </div>
             `;
-            subHtml = `<span class="text-teal-700 font-bold">${rankSentence(pct, meta)}</span>`;
+            subHtml = '';
           } else if (m === 'foot') {
-            subHtml = '<span class="text-slate-500">표준도표 없음</span>';
+            subHtml = '';
           } else {
-            subHtml = '<span class="text-slate-500">도표 범위 밖 월령</span>';
+            subHtml = '';
           }
           if (diff !== null) {
-            subHtml += ` <span class="text-slate-500">(직전 대비 ${diff >= 0 ? '+' : ''}${diff}${meta.unit})</span>`;
+            subHtml += `<span class="text-slate-500">직전 대비 ${diff >= 0 ? '+' : ''}${diff}${meta.unit}</span>`;
           }
-          if (rel) {
-            subHtml += `<br/><span class="text-indigo-600 font-semibold">${rel.isPeer ? '친척 또래' : '친척 전체'} ${rel.total}명 중 ${rel.rank}위</span>`;
-          }
+
         }
 
         return `
@@ -1516,7 +1507,7 @@
                 },
                 label: (item) => {
                   const r = item.raw;
-                  const pctStr = r.pct !== null ? ` · 백분위 ${pctLabel(r.pct)} (${rankSentence(r.pct, meta)})` : '';
+                  const pctStr = r.pct !== null ? ` · ${pctLabel(r.pct)}` : '';
                   return `${item.dataset.label}: ${r.rawVal}${meta.unit}${pctStr}`;
                 }
               }
@@ -1710,13 +1701,23 @@
 
     let seedChildren = null; // 이번 접속에서 복호화한 기본 아이 목록
 
+    // 기본 아이·기록을 합침 (이미 있는 아이는 기록만 추가, 같은 기록은 건너뜀)
     function applySeed() {
       if (!seedChildren || (state.seedVersion || 0) >= SEED_VERSION) return;
       seedChildren.map(normalizeChild).filter(Boolean).forEach((d) => {
-        if (!state.children.some((c) => c.name === d.name && c.birthDate === d.birthDate)) state.children.push(d);
+        const target = state.children.find((c) => c.id === d.id)
+          || state.children.find((c) => c.name === d.name && c.birthDate === d.birthDate);
+        if (!target) { state.children.push(d); return; }
+        const sig = (r) => [r.date, r.height, r.weight, r.foot, r.head].join('|');
+        const ids = new Set(target.records.map((r) => r.id));
+        const sigs = new Set(target.records.map(sig));
+        d.records.forEach((r) => {
+          if (ids.has(r.id) || sigs.has(sig(r))) return;
+          target.records.push(r); ids.add(r.id); sigs.add(sig(r));
+        });
+        target.completedHealth = [...new Set([...target.completedHealth, ...d.completedHealth])];
       });
       state.seedVersion = SEED_VERSION;
-      state.selectedFamily = '전체';
       getFamilies();
       saveState();
     }
