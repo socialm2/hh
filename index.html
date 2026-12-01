@@ -484,7 +484,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 18:32:49</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 18:39:08</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -524,19 +524,16 @@
       </div>
       <div id="home-summary" class="grid grid-cols-2 gap-2.5"></div>
       <!-- 집 탭 -->
-      <div id="home-tabs" class="space-y-2">
-        <div id="family-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 py-0.5 -mx-3 px-3 sm:mx-0 sm:px-0"></div>
-          <div id="family-actions" class="hidden flex items-center justify-between gap-2 px-1">
-            <span id="family-actions-name" class="text-[17px] font-extrabold tracking-tight text-slate-900 truncate min-w-0"></span>
-            <span class="flex items-center gap-1.5 shrink-0">
-            <button id="rename-family-btn" type="button" aria-label="집 이름 수정" class="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-semibold rounded-xl text-slate-600 bg-white border border-slate-200">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" /></svg><span>수정</span>
+      <div id="home-tabs" class="flex items-center justify-between gap-2">
+        <div id="family-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 py-0.5"></div>
+          <div id="family-actions" class="hidden flex items-center gap-1 shrink-0">
+            <button id="rename-family-btn" type="button" aria-label="집 이름 수정" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" /></svg>
             </button>
-            <button id="open-add-child-btn" type="button" class="inline-flex items-center gap-1 h-8 px-3 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">
+            <button id="open-add-child-btn" type="button" class="inline-flex items-center gap-1 pl-2.5 pr-3.5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-              <span>아이 등록</span>
+              <span>아이</span>
             </button>
-            </span>
           </div>
       </div>
 
@@ -1847,7 +1844,17 @@
           <p class="text-[11px] text-slate-500">${recent ? esc(recentVal) : ''}</p>
         </button>`;
       document.getElementById('family-actions').classList.toggle('hidden', isAll);
-      document.getElementById('family-actions-name').textContent = isAll ? '' : state.selectedFamily;
+      // 고른 집 탭을 왼쪽 끝으로 붙여서 뒤의 집들이 보이게
+      requestAnimationFrame(() => {
+        const bar = document.getElementById('family-filter-bar');
+        const on = bar.querySelector('.fam-chip.bg-teal-600');
+        if (!on) return;
+        bar.style.paddingRight = '0px';
+        const left = isAll ? 0 : Math.max(0, on.offsetLeft - bar.offsetLeft);
+        // 뒤쪽 집을 골라도 왼쪽 끝까지 밀리도록 오른쪽에 여유를 둠
+        if (on.nextElementSibling) bar.style.paddingRight = Math.max(0, left + bar.clientWidth - bar.scrollWidth) + 'px'; // 마지막 집은 앞의 집들이 보이게 그대로
+        bar.scrollTo({ left, behavior: 'smooth' });
+      });
 
       document.getElementById('family-filter-bar').innerHTML = families.map((fam) => {
         const active = state.selectedFamily === fam;
