@@ -472,7 +472,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:59:52</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 15:24:19</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -2278,7 +2278,10 @@
       // 설명은 꼭 필요할 때만 한 줄
       const caption = document.getElementById('chart-caption');
       const notes = [];
-      if (metric !== 'foot' && xMode === 'age') notes.push('색칠한 띠 = 또래 3~97%');
+      if (isPctMode) {
+        const word = { height: '키가 큰', weight: '몸무게가 많이 나가는', head: '머리둘레가 큰' }[metric] || '큰';
+        notes.push(`높을수록 또래보다 ${word} 편이에요. 50%가 딱 중간, 띠 안(3~97%)이면 모두 보통 범위예요`);
+      } else if (metric !== 'foot' && xMode === 'age') notes.push('색칠한 띠 = 또래 3~97%');
       if (selectedChildren.some((c) => c.gender !== primaryChild.gender) && !isPctMode) notes.push('긴 점선 남아 · 짧은 점선 여아');
       if (rangeExpanded) notes.push('최근 두 기록이 보이도록 넓힘');
       if (childPoints.every(p=>p.length===0)) notes.push('이 기간 기록 없음');
