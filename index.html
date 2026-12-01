@@ -409,6 +409,7 @@
     .avatar-girl { background: #F5E2E7; color: #9A4D63; }
     #home-head { display: none !important; } /* 제목 줄 없음: 헤더와 집 탭으로 충분 */
     #home-tabs { margin-top: 0 !important; }
+    #family-actions { display: none !important; } /* 수정은 고른 탭 안 연필, 아이 등록은 아이 카드 끝 */
     #space-subtitle:empty { display: none; }
     @media (max-width: 380px) { #open-guide-btn { padding-left: .55rem; padding-right: .55rem; } #open-add-family-btn { padding-left: .55rem; padding-right: .55rem; } #open-add-family-btn { gap: 2px; } #open-add-family-btn svg { width: .8rem; height: .8rem; } #open-guide-btn, #open-add-family-btn { font-size: 12px; padding-left: .45rem; padding-right: .45rem; } #open-sync-btn { width: 1.75rem; } #build-time { font-size: 9px; } #brand-home-btn h1 { overflow: visible; text-overflow: clip; } }
     #gate { background: linear-gradient(180deg, #EEF3EA 0%, #DCE8DA 100%) !important; }
@@ -484,7 +485,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 18:39:08</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 18:43:50</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -935,7 +936,7 @@
           <div><b>앱으로 설치(처음 한 번)</b> — 삼성 인터넷·크롬: 주소창 오른쪽 <b>설치(⬇) 아이콘</b>을 누르거나 ⋮(≡) → <b>앱 설치 / 현재 페이지 추가 → 홈 화면</b>. 아이폰 사파리: 공유 → <b>홈 화면에 추가</b>. 이후엔 홈 화면의 <b>성장노트</b> 아이콘으로 열어요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-          <div><b>집 만들고 아이 등록</b> — 오른쪽 위 <b>[+ 집 만들기]</b>로 집을 만들고, 그 집에 들어가 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
+          <div><b>집 만들고 아이 등록</b> — 오른쪽 위 <b>[+ 집 만들기]</b>로 집을 만들고, 그 집 탭을 눌러 들어가 아래쪽 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
           <div><b>키·몸무게 기록</b> — 아이를 누르고 <b>[+ 기록]</b>. 아는 값만 넣어도 돼요. 고칠 땐 아래 <b>측정 이력</b>을 펼쳐 해당 줄을 눌러요.</div></li>
@@ -956,7 +957,7 @@
           <div><b>자동 저장</b> — 기록은 폰이 아니라 가족 저장소에 바로 저장돼서 어느 폰에서 열어도 같아요. 저장 버튼은 따로 없고, 구름은 저장 상태 표시예요(초록 = 저장됨). 열 때는 인터넷이 필요해요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">9</span>
-          <div><b>지우기</b> — 연필(수정)을 누르면 아이나 집을 지울 수 있어요.</div></li>
+          <div><b>지우기</b> — 집은 고른 집 탭의 연필, 아이는 아이 화면의 연필(수정)에서 지울 수 있어요.</div></li>
         <li class="list-none"><div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900 leading-relaxed">
           검진·접종 기간은 참고용이에요. 정확한 일정은 건강iN·예방접종도우미에서 확인하세요.
         </div></li>
@@ -1844,23 +1845,21 @@
           <p class="text-[11px] text-slate-500">${recent ? esc(recentVal) : ''}</p>
         </button>`;
       document.getElementById('family-actions').classList.toggle('hidden', isAll);
-      // 고른 집 탭을 왼쪽 끝으로 붙여서 뒤의 집들이 보이게
+      // 고른 집 탭이 화면 밖이면 보이는 데까지만 살짝 이동
       requestAnimationFrame(() => {
         const bar = document.getElementById('family-filter-bar');
         const on = bar.querySelector('.fam-chip.bg-teal-600');
         if (!on) return;
-        bar.style.paddingRight = '0px';
-        const left = isAll ? 0 : Math.max(0, on.offsetLeft - bar.offsetLeft);
-        // 뒤쪽 집을 골라도 왼쪽 끝까지 밀리도록 오른쪽에 여유를 둠
-        if (on.nextElementSibling) bar.style.paddingRight = Math.max(0, left + bar.clientWidth - bar.scrollWidth) + 'px'; // 마지막 집은 앞의 집들이 보이게 그대로
-        bar.scrollTo({ left, behavior: 'smooth' });
+        const l = on.offsetLeft - bar.offsetLeft; const r = l + on.offsetWidth;
+        if (l < bar.scrollLeft) bar.scrollLeft = Math.max(0, l - 8);
+        else if (r > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = r - bar.clientWidth + 8;
       });
 
       document.getElementById('family-filter-bar').innerHTML = families.map((fam) => {
         const active = state.selectedFamily === fam;
         return `
           <button type="button" data-action="filter-family" data-family="${esc(fam)}"
-            class="fam-chip shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white text-slate-600'}">${fam === '전체' ? '전체' : esc(fam)}</button>`;
+            class="fam-chip shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white text-slate-600'}">${fam === '전체' ? '전체' : esc(fam)}${active && fam !== '전체' ? '<svg class="inline-block w-3.5 h-3.5 ml-1.5 -mt-0.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-label="수정"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" /></svg>' : ''}</button>`;
       }).join('');
 
       const grid = document.getElementById('children-grid');
@@ -1903,7 +1902,7 @@
               </div>
               <div class="mt-2.5 flex justify-between text-[11px] text-slate-500"><span>${lastDate ? '최근 측정 ' + shortDate(lastDate) : '기록 없음'}</span><span>${lf ? '발 ' + lf.value + 'mm' : ''}</span></div>
             </button>`;
-        }).join('');
+        }).join('') + (isAll ? '' : `<button type="button" data-action="add-child-here" class="rounded-2xl border-2 border-dashed border-slate-200 p-4 min-h-[76px] flex items-center justify-center gap-1.5 text-sm font-bold text-teal-700 hover:border-teal-400">+ 아이 등록</button>`);
       }
 
       renderSchedule(list);
@@ -3101,6 +3100,8 @@
       } else if (action === 'add-child-here') {
         openAddChild();
       } else if (action === 'filter-family') {
+        // 이미 고른 집 탭을 다시 누르면 집 이름 수정
+        if (btn.classList.contains('fam-chip') && btn.dataset.family !== '전체' && btn.dataset.family === state.selectedFamily) { document.getElementById('rename-family-btn').click(); return; }
         state.selectedFamily = btn.dataset.family;
         saveState();
         renderHome();
