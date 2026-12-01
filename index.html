@@ -404,6 +404,8 @@
     .avatar { width: 44px; height: 44px; border-radius: 9999px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; flex-shrink: 0; }
     .avatar-boy { background: #DDE8F3; color: #3B5B7E; }
     .avatar-girl { background: #F5E2E7; color: #9A4D63; }
+    #home-head { margin-top: 0 !important; }
+    #space-subtitle:empty { display: none; }
     .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
     .big-num { font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
     @media (prefers-color-scheme: light) {
@@ -446,7 +448,7 @@
         <p class="text-xs text-slate-500 mt-1">가족 비밀번호를 입력해주세요.</p>
       </div>
       <input id="gate-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="가족 비밀번호" class="w-full px-3 py-3 text-center tracking-widest text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
-      <p id="gate-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 올바르지 않습니다.</p>
+      <p id="gate-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 맞지 않아요.</p>
       <label class="flex items-center justify-center gap-2 text-xs text-slate-600 select-none">
         <input id="gate-remember" type="checkbox" checked class="rounded text-teal-600 focus:ring-teal-500" /> 이 기기에서 기억하기
       </label>
@@ -466,7 +468,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:07:25</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:15:31</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -486,7 +488,7 @@
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 pt-2 pb-4 sm:pt-4 sm:pb-6">
     <p id="dependency-notice" role="status" class="hidden text-xs text-amber-800 border border-amber-200 bg-amber-50 rounded-xl p-3 mb-3"></p>
     <!-- HOME VIEW: Family Switcher -> Children Grid -> Alerts BELOW -->
     <section id="view-home" class="space-y-4 sm:space-y-6">
@@ -702,7 +704,7 @@
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
           <h3 id="measure-modal-title" class="text-base font-bold text-slate-900">측정치 기록하기</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">모르는 항목은 비워두고 아는 값만 입력해도 됩니다.</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">아는 값만 넣어도 돼요.</p>
         </div>
         <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -741,7 +743,7 @@
           <input id="m-note" type="text" placeholder="예: 영유아검진, 신발 새로 삼" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
         </div>
         <div class="pt-2 flex gap-2 justify-end">
-          <button id="m-delete-btn" type="button" class="hidden mr-auto px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-xl">삭제</button>
+          <button id="m-delete-btn" type="button" class="hidden mr-auto px-3 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 rounded-xl">지우기</button>
           <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
           <button id="measure-submit-btn" type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl shadow-sm transition">
             기록 추가하기
@@ -763,7 +765,7 @@
         <datalist id="vaccine-products"><option value="하브릭스"><option value="보령A형간염백신"><option value="박타"><option value="로타릭스"><option value="로타텍"><option value="일본뇌염 불활성화백신"><option value="일본뇌염 생백신"></datalist>
         <label class="block text-xs font-semibold text-slate-600">다음 예약일 (의료기관 안내, 선택)<input id="vaccine-next" type="date" class="mt-1 w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></label>
         <label class="block text-xs font-semibold text-slate-600">메모 (선택)<input id="vaccine-note" maxlength="100" class="mt-1 w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl"></label>
-        <div class="flex items-center justify-between gap-2 flex-wrap"><button type="button" id="vaccine-remove" class="hidden text-xs font-bold text-rose-600 py-2">기록 삭제</button><button type="button" class="close-modal-btn text-xs text-slate-500 px-3 py-2">취소</button><button type="submit" class="bg-teal-600 text-white rounded-xl px-4 py-2.5 text-sm font-semibold">접종 기록 저장</button></div>
+        <div class="flex items-center justify-between gap-2 flex-wrap"><button type="button" id="vaccine-remove" class="hidden text-xs font-bold text-rose-600 py-2">기록 지우기</button><button type="button" class="close-modal-btn text-xs text-slate-500 px-3 py-2">취소</button><button type="submit" class="bg-teal-600 text-white rounded-xl px-4 py-2.5 text-sm font-semibold">접종 기록 저장</button></div>
       </form>
     </div>
   </div>
@@ -792,7 +794,7 @@
       <form id="pin-form" class="space-y-3">
         <p id="pin-desc" class="text-xs text-slate-500">비밀번호를 입력해주세요.</p>
         <input id="pin-input" type="password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" required placeholder="가족 비밀번호" class="w-full px-3 py-2.5 text-center tracking-widest text-base font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
-        <p id="pin-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 올바르지 않습니다.</p>
+        <p id="pin-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 맞지 않아요.</p>
         <div class="flex gap-2 justify-end pt-1">
           <button type="button" class="close-modal-btn px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
           <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 rounded-xl">확인</button>
@@ -2312,7 +2314,7 @@
       const cardsEl = document.getElementById('history-cards');
       if (sorted.length === 0) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">아직 기록이 없어요</td></tr>';
-        cardsEl.innerHTML = '<p class="py-8 text-center text-sm text-slate-400">아직 기록이 없습니다.<br/>위의 "기록 입력"으로 첫 기록을 추가해보세요.</p>';
+        cardsEl.innerHTML = '<p class="py-8 text-center text-sm text-slate-400">아직 기록이 없어요.<br/>위의 [+ 기록]으로 첫 기록을 추가해보세요.</p>';
         return;
       }
 
@@ -2360,7 +2362,7 @@
             <td class="py-3 px-4 text-xs text-slate-500">${esc(r.note) || '-'}</td>
             <td class="py-3 px-4 text-right whitespace-nowrap">
               <button type="button" data-action="edit-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-1 rounded-lg hover:bg-slate-100">수정</button>
-              <button type="button" data-action="delete-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">삭제</button>
+              <button type="button" data-action="delete-record" data-id="${esc(r.id)}" class="text-xs font-semibold text-rose-500 hover:text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-50">지우기</button>
             </td>
           </tr>
         `;
@@ -2589,7 +2591,7 @@
     }
 
     function openAddChild() {
-      if (state.selectedFamily === '전체') { showToast('먼저 아이를 등록할 집을 눌러 들어가주세요.'); return; }
+      if (state.selectedFamily === '전체') { showToast('아이를 등록할 집을 먼저 눌러주세요.'); return; }
       refreshFamilyDatalist();
       document.getElementById('child-modal-title').textContent = `🏠 ${state.selectedFamily}에 아이 등록`;
       document.getElementById('c-edit-id').value = '';
@@ -2653,7 +2655,7 @@
         Object.assign(target,incoming);
       } else child.records.push({id:uid('r'),...incoming});
       saveState(); closeAllModals(); pendingDuplicate=null; renderDetail();
-      showToast(targetId?'같은 날짜의 빈 항목을 병합했습니다.':editId?'기록이 수정되었습니다.':'성장 기록이 저장되었습니다.');
+      showToast(targetId?'같은 날짜 기록에 합쳤어요.':editId?'기록을 고쳤어요.':'기록을 저장했어요.');
       return true;
     }
     function openDuplicate(child,incoming,editId,duplicates) {
@@ -2735,11 +2737,11 @@
       const child = state.children.find((c) => c.id === state.selectedChildId);
       const rec = child && child.records.find((r) => r.id === e.currentTarget.dataset.id);
       if (!rec) return;
-      askConfirm('이 기록을 삭제할까요?', `${rec.date} 기록이 삭제됩니다.`, '삭제', () => {
+      askConfirm('이 기록을 지울까요?', `${rec.date} 기록이 지워져요.`, '지우기', () => {
         child.records = child.records.filter((r) => r.id !== rec.id);
         saveState();
         renderDetail();
-        showToast('기록이 삭제되었습니다.');
+        showToast('기록을 지웠어요.');
       });
     });
 
@@ -2768,7 +2770,7 @@
       const mode = document.getElementById('fam-mode').value;
       const oldName = state.selectedFamily;
       const newName = document.getElementById('rf-new-name').value.trim().slice(0, 30);
-      if (newName === '전체') { showToast('"전체"는 집 이름으로 쓸 수 없습니다.'); return; }
+      if (newName === '전체') { showToast('"전체"는 집 이름으로 쓸 수 없어요.'); return; }
       if (mode === 'create') {
         if (!newName) return;
         const fams = getFamilies();
@@ -2778,7 +2780,7 @@
         saveState();
         closeAllModals();
         renderView();
-        showToast(`🏠 ${newName}에 들어왔어요. [+ 아이 등록]으로 아이를 추가하세요.`);
+        showToast(`${newName}을(를) 만들었어요. [+ 아이 등록]으로 아이를 추가하세요.`);
         return;
       }
       if (!newName || oldName === '전체' || newName === oldName) { closeAllModals(); return; }
@@ -2790,7 +2792,7 @@
         saveState();
         closeAllModals();
         renderView();
-        showToast(`"${oldName}" 이름이 "${newName}"(으)로 변경되었습니다.`);
+        showToast(`"${newName}"(으)로 이름을 바꿨어요.`);
       };
       if (getFamilies().includes(newName)) {
         askConfirm('같은 이름의 집이 이미 있어요', `"${oldName}" 아이들이 기존 "${newName}" 가족에 합쳐집니다. 계속할까요?`, '합치기', doRename);
@@ -2851,7 +2853,7 @@
       const birthDate = document.getElementById('c-birth').value;
 
       if (!name || !family) return;
-      if (family === '전체') { showToast('"전체"는 가족 이름으로 쓸 수 없습니다.'); return; }
+      if (family === '전체') { showToast('"전체"는 집 이름으로 쓸 수 없어요.'); return; }
       if (!isValidDateStr(birthDate) || birthDate > localDateStr()) {
         showToast('생년월일을 확인해주세요.');
         return;
@@ -2861,17 +2863,17 @@
         const target = state.children.find((c) => c.id === editId);
         if (!target) return;
         if (target.records.some(r=>r.date<birthDate) || Object.values(target.vaccinationRecords||{}).some(r=>r.date<birthDate)) {
-          showToast('새 생년월일보다 이전 측정 또는 접종 기록이 있습니다. 기존 기록 날짜를 먼저 확인해주세요.');
+          showToast('새 생년월일보다 앞선 기록이 있어요. 기록 날짜를 먼저 확인해주세요.');
           return;
         }
         Object.assign(target, { name, family, gender, birthDate });
-        showToast('아이 정보가 수정되었습니다.');
+        showToast('아이 정보를 고쳤어요.');
       } else {
         const newChild = { id: uid('c'), name, family, gender, birthDate, completedHealth: [], vaccinationRecords: {}, records: [] };
         state.children.push(newChild);
         state.selectedChildId = newChild.id;
         state.detailTab = 'growth';
-        showToast(`${name} 어린이가 등록되었습니다.`);
+        showToast(`${name} 등록했어요.`);
       }
       saveState();
       closeAllModals();
@@ -2892,8 +2894,8 @@
       const note = document.getElementById('m-note').value.trim().slice(0, 100);
 
       if (!isValidDateStr(date)) { showToast('측정 날짜를 확인해주세요.'); return; }
-      if (date < child.birthDate) { showToast('측정 날짜가 생년월일보다 빠릅니다.'); return; }
-      if (date > localDateStr()) { showToast('미래 날짜는 입력할 수 없습니다.'); return; }
+      if (date < child.birthDate) { showToast('측정 날짜가 생년월일보다 빨라요.'); return; }
+      if (date > localDateStr()) { showToast('미래 날짜는 넣을 수 없어요.'); return; }
       if (height === null && weight === null && foot === null && head === null) {
         showToast('키, 몸무게, 발사이즈, 머리둘레 중 최소 1개는 입력해주세요.');
         return;
@@ -2932,13 +2934,13 @@
       if(nextDate&&(!isValidDateStr(nextDate)||nextDate<date)){showToast('다음 예약일은 실제 접종일 이후로 입력해주세요.');return;}
       child.vaccinationRecords=child.vaccinationRecords||{};
       child.vaccinationRecords[id]={date,nextDate,product:document.getElementById('vaccine-product').value.trim().slice(0,60),note:document.getElementById('vaccine-note').value.trim().slice(0,100)};
-      saveState();closeAllModals();renderDetail();showToast('개별 접종 기록을 저장했습니다.');
+      saveState();closeAllModals();renderDetail();showToast('접종 기록을 저장했어요.');
     });
     document.getElementById('vaccine-remove').addEventListener('click',()=>{
       const child=state.children.find(c=>c.id===pendingVaccineChild),id=document.getElementById('vaccine-id').value;
       if(!child||!vaccineRecord(child,id))return;
-      askConfirm('접종 기록을 삭제할까요?','이 접종의 실제 날짜·제품·메모가 삭제됩니다. 기존 묶음 체크는 유지됩니다.','삭제',()=>{
-        delete child.vaccinationRecords[id];saveState();renderDetail();showToast('접종 기록을 삭제했습니다.');
+      askConfirm('접종 기록을 지울까요?','이 접종의 날짜·제품·메모가 지워져요.','지우제',()=>{
+        delete child.vaccinationRecords[id];saveState();renderDetail();showToast('접종 기록을 지웠어요.');
       });
     });
 
@@ -3006,14 +3008,14 @@
       if (!child) return;
       const siblings = state.children.filter((c) => c.id !== child.id && c.family === child.family).map((c) => c.id);
       if (siblings.length === 0) {
-        showToast(`${child.family}에 등록된 다른 형제·자매가 없습니다.`);
+        showToast(`${child.family}에 다른 아이가 없어요.`);
         return;
       }
       state.overlayChildIds = siblings;
       state.xAxisMode = 'age';
       saveState();
       renderDetail();
-      showToast(`${child.family} 형제·자매 그래프를 월령 기준으로 겹쳤습니다.`);
+      showToast(`${child.family} 형제 그래프를 겹쳤어요.`);
     });
 
     document.getElementById('select-all-overlay-btn').addEventListener('click', () => {
@@ -3023,7 +3025,7 @@
       state.xAxisMode = 'age';
       saveState();
       renderDetail();
-      showToast('모든 친척 아이들 그래프를 겹쳐 그렸습니다.');
+      showToast('모든 아이 그래프를 겹쳐 그렸어요.');
     });
 
     document.getElementById('clear-overlay-btn').addEventListener('click', () => {
@@ -3104,11 +3106,11 @@
         const child = state.children.find((c) => c.id === state.selectedChildId);
         const rec = child && child.records.find((r) => r.id === btn.dataset.id);
         if (!rec) return;
-        askConfirm('이 기록을 삭제할까요?', `${rec.date} 측정 기록이 삭제됩니다.`, '삭제', () => {
+        askConfirm('이 기록을 지울까요?', `${rec.date} 기록이 지워져요.`, '지우기', () => {
           child.records = child.records.filter((r) => r.id !== rec.id);
           saveState();
           renderDetail();
-          showToast('기록이 삭제되었습니다.');
+          showToast('기록을 지웠어요.');
         });
       }
     });
@@ -3136,7 +3138,7 @@
       let seed = null;
       try {
         seed = await decryptSeed(input.value.trim());
-        errEl.textContent = '비밀번호가 올바르지 않습니다.';
+        errEl.textContent = '비밀번호가 맞지 않아요.';
       } catch (err) {
         errEl.textContent = '이 브라우저는 암호 해제를 지원하지 않아요. https 주소로 접속해주세요.';
       }
