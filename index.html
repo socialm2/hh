@@ -411,7 +411,8 @@
     #home-tabs { margin-top: 0 !important; }
     #space-subtitle:empty { display: none; }
     @media (max-width: 380px) { #open-guide-btn { padding-left: .55rem; padding-right: .55rem; } #open-add-family-btn { padding-left: .55rem; padding-right: .55rem; } #open-add-family-btn { gap: 2px; } #open-add-family-btn svg { width: .8rem; height: .8rem; } #open-guide-btn, #open-add-family-btn { font-size: 12px; padding-left: .45rem; padding-right: .45rem; } #open-sync-btn { width: 1.75rem; } #build-time { font-size: 9px; } #brand-home-btn h1 { overflow: visible; text-overflow: clip; } }
-    #gate { background: linear-gradient(180deg, #3E7A5C 0%, #24533D 100%) !important; }
+    #gate { background: linear-gradient(180deg, #EEF3EA 0%, #DCE8DA 100%) !important; }
+    #gate-form { box-shadow: 0 12px 34px rgba(36,83,61,.16) !important; }
     #gate-bar { transition: width 3s cubic-bezier(.2,.7,.3,1); }
     #gate.gate-auto #gate-input, #gate.gate-auto label, #gate.gate-auto .gate-hint { display: none; }
     .fam-chip:not(.bg-teal-600) { border-color: #D6D9CF !important; }
@@ -452,11 +453,11 @@
   <!-- 접속 관문 -->
   <div id="gate" class="fixed inset-0 z-[60] bg-gradient-to-b from-teal-600 to-teal-800 flex items-center justify-center p-6">
     <form id="gate-form" class="w-full max-w-xs bg-white rounded-3xl shadow-2xl p-6 space-y-4 text-center">
-      <img src="icons/icon-192.png" alt="" class="w-14 h-14 mx-auto rounded-2xl" />
+      <div class="text-[40px] leading-none" aria-hidden="true">🏡🌱</div>
       <div>
-        <p class="text-[13px] font-medium text-slate-500" style="letter-spacing:.02em">👴 <span class="font-bold text-teal-700">이정오</span> <span class="text-slate-300">·</span> 👵 <span class="font-bold text-teal-700">정인영</span>님의 보물들</p>
-        <h1 class="text-[25px] font-extrabold text-slate-900 mt-1.5" style="letter-spacing:-.035em;line-height:1.2">우리 손주 <span class="text-teal-700">성장기록</span></h1>
-        <p class="gate-hint text-xs text-slate-400 mt-2.5">가족 비밀번호를 입력해주세요.</p>
+        <p class="text-[13px] font-medium text-slate-500"><span class="font-bold text-teal-700">이정오 · 정인영</span>님 댁 보물들</p>
+        <h1 class="text-[27px] font-extrabold text-slate-900 mt-1.5" style="letter-spacing:-.035em;line-height:1.2">무럭무럭<br /><span class="text-teal-700">손주 성장기록</span></h1>
+        <p class="text-[11px] text-slate-400 mt-2 whitespace-nowrap" style="letter-spacing:-.02em">할아버지 할머니가 세상에서 가장 아끼는 기록</p>
       </div>
       <input id="gate-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="가족 비밀번호" class="w-full px-3 py-3 text-center tracking-widest text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
       <p id="gate-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 맞지 않아요.</p>
@@ -483,7 +484,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 18:12:04</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 18:22:15</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
