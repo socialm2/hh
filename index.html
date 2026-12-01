@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d9488" />
+  <meta name="theme-color" content="#2F6B4F" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -469,7 +472,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:20:34</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:24:00</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -942,7 +945,7 @@
           <div><b>지우기</b> — 연필(수정)을 누르면 아이나 집을 지울 수 있어요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">9</span>
-          <div><b>홈 화면에 앱처럼 추가</b> — 아이폰 사파리: 공유 → <b>홈 화면에 추가</b>. 안드로이드 크롬: ⋮ → <b>홈 화면에 추가</b>.</div></li>
+          <div><b>앱으로 설치</b> — 안드로이드: 주소창 옆 <b>설치(⬇) 아이콘</b>이나 ⋮ → <b>앱 설치</b>. 아이폰 사파리: 공유 → <b>홈 화면에 추가</b>.</div></li>
         <li class="list-none"><div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900 leading-relaxed">
           검진·접종 기간은 참고용이에요. 정확한 일정은 건강iN·예방접종도우미에서 확인하세요.
         </div></li>
@@ -3374,6 +3377,11 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - lastVisibleSync > 30000) { lastVisibleSync = Date.now(); syncNow(); }
     });
+
+    // 앱 설치(홈 화면에 추가) 지원: 서비스 워커 등록
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    }
 
     if (window.matchMedia) {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
