@@ -472,7 +472,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:32:49</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:59:52</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -942,7 +942,7 @@
           <div><b>검진·접종</b> — 아이 화면 <b>[검진·접종]</b> 탭에서 끝난 항목을 체크해요. 다가오는 일정은 첫 화면에 떠요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">8</span>
-          <div><b>자동 저장</b> — 기록은 자동으로 저장돼서 어느 폰에서 열어도 같아요. 따로 저장 버튼을 누를 필요 없어요. 구름은 저장 상태 표시예요(초록 = 저장됨).</div></li>
+          <div><b>자동 저장</b> — 기록은 폰이 아니라 가족 저장소에 바로 저장돼서 어느 폰에서 열어도 같아요. 저장 버튼은 따로 없고, 구름은 저장 상태 표시예요(초록 = 저장됨). 열 때는 인터넷이 필요해요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">9</span>
           <div><b>지우기</b> — 연필(수정)을 누르면 아이나 집을 지울 수 있어요.</div></li>
@@ -1187,7 +1187,8 @@
         completedHealth: [...migrated].filter((h) => validIds.has(h) || h.startsWith('flu_')),
         vaccinationRecords: normalizeVaccineRecords(raw.vaccinationRecords, birthDate),
         records,
-        updatedAt: Number(raw.updatedAt) || 0
+        updatedAt: Number(raw.updatedAt) || 0,
+        ts: raw.ts && typeof raw.ts === 'object' ? { p: Number(raw.ts.p) || 0, h: { ...(raw.ts.h || {}) }, v: { ...(raw.ts.v || {}) } } : { p: 0, h: {}, v: {} }
       };
     }
 
@@ -1216,26 +1217,21 @@
             if ((parsed.seedVersion || 0) < SEED_VERSION) {
               // 예전 가짜 샘플 아이 제거 (기본 아이는 비밀번호로 복호화한 뒤 applySeed에서 추가)
               loaded.children = loaded.children.filter((c) => !OLD_SAMPLE_KEYS.has(`${c.id}|${c.name}|${c.birthDate}`));
-              if (!loaded.children.some((c) => c.id === loaded.selectedChildId)) loaded.selectedChildId = null;
-              loaded.overlayChildIds = [];
             }
-            return loaded;
+            // 폰에는 기록을 두지 않음: 예전 버전이 폰에 남긴 기록은 저장소에 합친 뒤 지움
+            legacyLocal = loaded;
           }
         }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_STATE));
     }
 
+    // 기록은 폰에 저장하지 않고 바로 저장소(구글 시트)로 보냄
     function saveState(opts) {
-      if (typeof syncReady !== 'undefined' && syncReady) { // 자동 저장 준비 후에만
+      if (typeof syncReady !== 'undefined' && syncReady && syncSnap) {
         const changed = !(opts && opts.noStamp) && stampChanges();
         if (opts && opts.noStamp) takeSnapshot();
         if (changed) scheduleSync();
-      }
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('저장 공간 문제로 저장하지 못했어요.');
       }
     }
 
@@ -3122,53 +3118,69 @@
     document.getElementById('open-guide-btn').addEventListener('click', openGuide);
     document.getElementById('guide-banner').addEventListener('click', openGuide);
 
+    // 비밀번호로 열기: 기본 데이터 풀기 → 저장소에서 기록 불러오기 → (예전 폰 기록 합치기) → 화면
+    async function openWithPw(pw, remember) {
+      const errEl = document.getElementById('gate-error');
+      const btn = document.getElementById('gate-submit');
+      const setBtn = (t, dis) => { btn.textContent = t; btn.disabled = dis; };
+      errEl.classList.add('hidden');
+      setBtn('확인 중…', true);
+      let seed = null;
+      try { seed = await decryptSeed(pw); } catch (err) {
+        errEl.textContent = '이 브라우저는 암호 해제를 지원하지 않아요. https 주소로 접속해주세요.';
+        errEl.classList.remove('hidden'); setBtn('들어가기', false); return false;
+      }
+      if (!seed) { errEl.textContent = '비밀번호가 맞지 않아요.'; errEl.classList.remove('hidden'); setBtn('들어가기', false); return false; }
+      seedChildren = seed; sessionPw = pw;
+      if (remember) { try { localStorage.setItem(GATE_KEY, '1'); localStorage.setItem(GATE_PW_KEY, pw); } catch (err) {} }
+      setBtn('기록 불러오는 중…', true);
+      let remote = null;
+      if (SYNC_URL) {
+        for (let i = 0; i < 3 && !remote; i++) {
+          try { remote = await readRemote(pw); } catch (err) { if (err.code === 'auth') break; await new Promise((r) => setTimeout(r, 800)); }
+        }
+        if (!remote) {
+          errEl.textContent = '기록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.';
+          errEl.classList.remove('hidden'); setBtn('다시 시도', false); return false;
+        }
+      }
+      const ui = { ...DEFAULT_UI };
+      const base = remote && remote.data ? remote.data : {};
+      let data = { ...dataPart({}), ...base };
+      if (legacyLocal) data = mergeData(dataPart(legacyLocal), data);
+      state = { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...ui, ...data, children: (data.children || []).map(normalizeChild).filter(Boolean) };
+      if (!remote || !remote.data) { state.seedVersion = legacyLocal ? (legacyLocal.seedVersion || 0) : 0; }
+      applySeed();
+      getFamilies();
+      setBtn('들어가기', false);
+      unlockApp();
+      return true;
+    }
+
     function unlockApp() {
       document.body.classList.remove('locked');
       document.getElementById('gate').classList.add('hidden');
-      saveState();
       renderView();
       if (!isGuideSeen()) setTimeout(openGuide, 250);
       takeSnapshot();
+      syncDirty = !!legacyLocal;
       setTimeout(syncNow, 300);
     }
 
     document.getElementById('gate-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = document.getElementById('gate-input');
-      const btn = document.getElementById('gate-submit');
-      const errEl = document.getElementById('gate-error');
-      btn.disabled = true;
-      btn.textContent = '확인 중…';
-      let seed = null;
-      try {
-        seed = await decryptSeed(input.value.trim());
-        errEl.textContent = '비밀번호가 맞지 않아요.';
-      } catch (err) {
-        errEl.textContent = '이 브라우저는 암호 해제를 지원하지 않아요. https 주소로 접속해주세요.';
-      }
-      btn.disabled = false;
-      btn.textContent = '들어가기';
-      if (!seed) {
-        errEl.classList.remove('hidden');
-        input.value = '';
-        input.focus();
-        return;
-      }
-      seedChildren = seed;
-      sessionPw = input.value.trim();
-      applySeed();
-      document.getElementById('gate-error').classList.add('hidden');
-      if (document.getElementById('gate-remember').checked) {
-        try { localStorage.setItem(GATE_KEY, '1'); localStorage.setItem(GATE_PW_KEY, input.value.trim()); } catch (err) {}
-      }
-      input.blur();
-      unlockApp();
+      const ok = await openWithPw(input.value.trim(), document.getElementById('gate-remember').checked);
+      if (ok) input.blur();
+      else if (!document.getElementById('gate-submit').textContent.includes('다시')) { input.value = ''; input.focus(); }
     });
 
 
     // ================= 자동 저장 (구글 시트 · 앱에서 암호화) =================
     // 구글 Apps Script 웹앱 주소. 비어 있으면 자동 저장 꺼짐.
     const SYNC_URL = 'https://script.google.com/macros/s/AKfycbw7WrgFs65_4grkWZwKuS-ZdxZ7dAozV_tlXxxo4Vixx22nAn1rpWzTI7sFWNeqBugDkw/exec';
+    var legacyLocal; // 예전 버전이 폰에 남긴 기록 (합친 뒤 지움) — 값 초기화하지 않음
+    var syncDirty = false;
     var sessionPw = null;
     var syncSnap = null;
     var syncTimer = null;
@@ -3185,17 +3197,19 @@
     function dataPart(st) {
       return {
         children: st.children || [], archived: st.archived || [], families: st.families || [],
+        seedVersion: st.seedVersion || 0, patchVersion: st.patchVersion || 0,
         familiesUpdatedAt: st.familiesUpdatedAt || 0, familyMeta: st.familyMeta || {}, deletedIds: st.deletedIds || [], deletedRecordIds: st.deletedRecordIds || []
       };
     }
     const stripRec = (r) => { const { updatedAt, ...x } = r; return JSON.stringify(x); };
-    const stripChild = (c) => { const { updatedAt, records, ...x } = c; return JSON.stringify(x); };
+    const profileOf = (c) => JSON.stringify([c.name, c.family, c.gender, c.birthDate]);
+    const vaccOf = (c) => { const o = {}; Object.keys(c.vaccinationRecords || {}).forEach((k) => { o[k] = JSON.stringify(c.vaccinationRecords[k]); }); return o; };
 
     function takeSnapshot() {
       const kids = {};
       state.children.forEach((c) => {
         const recs = {}; c.records.forEach((r) => { recs[r.id] = stripRec(r); });
-        kids[c.id] = { body: stripChild(c), recs };
+        kids[c.id] = { prof: profileOf(c), health: [...(c.completedHealth || [])], vacc: vaccOf(c), recs };
       });
       syncSnap = { kids, fam: JSON.stringify(state.families || []), arch: (state.archived || []).length, del: (state.deletedIds || []).length };
     }
@@ -3208,7 +3222,15 @@
       const tomb = new Set(state.deletedRecordIds || []);
       state.children.forEach((c) => {
         const prev = syncSnap.kids[c.id];
-        if (!prev || prev.body !== stripChild(c)) { c.updatedAt = now; changed = true; }
+        // 아이 정보·검진 체크·접종 기록을 항목별 시각으로 표시 → 두 폰에서 다른 항목을 고쳐도 둘 다 남음
+        c.ts = c.ts || { p: 0, h: {}, v: {} };
+        let touched = false;
+        if (!prev || prev.prof !== profileOf(c)) { c.ts.p = now; touched = true; }
+        const hPrev = new Set(prev ? prev.health : []); const hNow = new Set(c.completedHealth || []);
+        [...hPrev, ...hNow].forEach((id) => { if (hPrev.has(id) !== hNow.has(id)) { c.ts.h[id] = now; touched = true; } });
+        const vPrev = prev ? prev.vacc : {}; const vNow = vaccOf(c);
+        [...new Set([...Object.keys(vPrev), ...Object.keys(vNow)])].forEach((k) => { if (vPrev[k] !== vNow[k]) { c.ts.v[k] = now; touched = true; } });
+        if (touched) { c.updatedAt = now; changed = true; }
         const seen = new Set();
         c.records.forEach((r) => {
           seen.add(r.id);
@@ -3232,6 +3254,33 @@
       return changed;
     }
 
+    // 같은 아이를 두 기기가 고쳤을 때: 정보·검진 체크·접종 기록을 항목마다 더 최근 쪽으로
+    function mergeChildFields(x, c) {
+      const tx = x.ts || { p: 0, h: {}, v: {} }; const tc = c.ts || { p: 0, h: {}, v: {} };
+      const pick = (tx.p || 0) !== (tc.p || 0) ? ((tc.p || 0) > (tx.p || 0) ? c : x) : ((c.updatedAt || 0) > (x.updatedAt || 0) ? c : x);
+      const out = { ...pick, ts: { p: Math.max(tx.p || 0, tc.p || 0), h: {}, v: {} } };
+      const hx = new Set(x.completedHealth || []); const hc = new Set(c.completedHealth || []);
+      const health = [];
+      new Set([...hx, ...hc, ...Object.keys(tx.h || {}), ...Object.keys(tc.h || {})]).forEach((id) => {
+        const a = (tx.h || {})[id] || 0; const b = (tc.h || {})[id] || 0;
+        const has = a === b ? (hx.has(id) || hc.has(id)) : (b > a ? hc.has(id) : hx.has(id));
+        if (a || b) out.ts.h[id] = Math.max(a, b);
+        if (has) health.push(id);
+      });
+      out.completedHealth = health;
+      const vx = x.vaccinationRecords || {}; const vc = c.vaccinationRecords || {};
+      const vacc = {};
+      new Set([...Object.keys(vx), ...Object.keys(vc), ...Object.keys(tx.v || {}), ...Object.keys(tc.v || {})]).forEach((k) => {
+        const a = (tx.v || {})[k] || 0; const b = (tc.v || {})[k] || 0;
+        const val = a === b ? (vx[k] || vc[k]) : (b > a ? vc[k] : vx[k]);
+        if (a || b) out.ts.v[k] = Math.max(a, b);
+        if (val) vacc[k] = val;
+      });
+      out.vaccinationRecords = vacc;
+      out.updatedAt = Math.max(x.updatedAt || 0, c.updatedAt || 0);
+      return out;
+    }
+
     // 두 기기 데이터 합치기: 아이·기록은 id로 합치고 더 최근에 고친 쪽을 씀
     function mergeData(a, b) {
       const tomb = new Set([...(a.deletedRecordIds || []), ...(b.deletedRecordIds || [])]);
@@ -3243,7 +3292,7 @@
       [a.children || [], b.children || []].forEach((list) => list.forEach((c) => {
         if (!kids.has(c.id)) { kids.set(c.id, c); order.push(c.id); return; }
         const x = kids.get(c.id);
-        const base = (c.updatedAt || 0) > (x.updatedAt || 0) ? c : x;
+        const base = mergeChildFields(x, c);
         const recs = new Map();
         [...x.records, ...c.records].forEach((r) => {
           const o = recs.get(r.id);
@@ -3271,18 +3320,21 @@
       children.forEach((c) => { if (!families.includes(c.family)) families.push(c.family); });
       return {
         children, archived: [...archived.values()], families, familyMeta: meta,
+        seedVersion: Math.max(a.seedVersion || 0, b.seedVersion || 0), patchVersion: Math.max(a.patchVersion || 0, b.patchVersion || 0),
         familiesUpdatedAt: Math.max(a.familiesUpdatedAt || 0, b.familiesUpdatedAt || 0),
         deletedIds: [...deleted], deletedRecordIds: [...tomb]
       };
     }
 
+    // 비교용: 순서와 상관없이 같은 내용이면 같은 글자가 되도록 정렬
     function canon(d) {
-      const sortBy = (arr) => [...arr].sort((p, q) => (String(p.id) < String(q.id) ? -1 : 1));
-      return JSON.stringify({
-        children: sortBy(d.children).map((c) => ({ ...c, records: sortBy(c.records) })),
-        archived: sortBy(d.archived).map((c) => c.id), families: d.families,
-        deletedIds: [...d.deletedIds].sort(), deletedRecordIds: [...d.deletedRecordIds].sort()
-      });
+      const sortBy = (arr) => [...(arr || [])].sort((p, q) => (String(p.id) < String(q.id) ? -1 : String(p.id) > String(q.id) ? 1 : 0));
+      const deep = (v) => Array.isArray(v) ? v.map(deep) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = deep(v[k]); return o; }, {}) : v;
+      return JSON.stringify(deep({
+        children: sortBy(d.children).map((c) => ({ ...c, completedHealth: [...(c.completedHealth || [])].sort(), records: sortBy(c.records) })),
+        archived: sortBy(d.archived).map((c) => c.id), families: [...(d.families || [])].sort(),
+        deletedIds: [...(d.deletedIds || [])].sort(), deletedRecordIds: [...(d.deletedRecordIds || [])].sort()
+      }));
     }
 
     const b64e = (bytes) => { let s2 = ''; bytes.forEach((x) => { s2 += String.fromCharCode(x); }); return btoa(s2); };
@@ -3350,8 +3402,9 @@
     }
 
     function scheduleSync() {
+      syncDirty = true;
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => syncNow(), 2500);
+      syncTimer = setTimeout(() => { syncTimer = null; syncNow(); }, 2500);
     }
 
     async function syncNow() {
@@ -3359,24 +3412,31 @@
       if (SYNC_URL && !pw && !document.body.classList.contains('locked')) { setSync('err', '비밀번호를 다시 입력해야 저장돼요. 앱을 새로고침해주세요'); return; }
       if (!SYNC_URL || !pw || !window.crypto || !crypto.subtle || document.body.classList.contains('locked')) return;
       if (syncBusy) { syncAgain = true; return; }
+      clearTimeout(syncTimer); syncTimer = null;
       syncBusy = true;
       setSync('busy');
       try {
-        for (let attempt = 0; attempt < 3; attempt++) {
+        let done = false;
+        for (let attempt = 0; attempt < 4 && !done; attempt++) {
           const remote = await readRemote(pw);
           const local = dataPart(state);
           const merged = remote.data ? mergeData(local, remote.data) : local;
           if (canon(merged) !== canon(local)) {
-            Object.assign(state, merged);
+            Object.assign(state, merged, { children: merged.children.map(normalizeChild).filter(Boolean) });
             getFamilies();
             if (state.selectedChildId && !state.children.some((c) => c.id === state.selectedChildId)) state.selectedChildId = null;
             saveState({ noStamp: true });
             if (!document.body.classList.contains('locked')) renderView();
           }
           const needPush = !remote.data || canon(merged) !== canon(mergeData(remote.data, remote.data));
-          if (!needPush) { setSync('ok'); break; }
-          try { await writeRemote(pw, dataPart(state), remote.sha, remote.salt); setSync('ok'); break; }
-          catch (e) { if (e.code === 'conflict' || e.code === 'busy') continue; throw e; }
+          if (!needPush) { setSync('ok'); done = true; break; }
+          try { await writeRemote(pw, dataPart(state), remote.sha, remote.salt); setSync('ok'); done = true; break; }
+          catch (e) { if (e.code === 'conflict' || e.code === 'busy') { await new Promise((r) => setTimeout(r, 300 + Math.random() * 900)); continue; } throw e; }
+        }
+        if (!done) { setSync('err', '다른 폰과 동시에 저장 중이에요. 잠시 후 다시 저장해요'); syncAgain = true; }
+        else {
+          if (!syncAgain && !syncTimer) syncDirty = false;
+          if (legacyLocal) { try { localStorage.removeItem(STORAGE_KEY); } catch (x) {} legacyLocal = null; }
         }
       } catch (e) {
         setSync('err', e.code === 'auth' ? '비밀번호가 맞지 않아요' : e.code === 'locked' ? '잠시 후 다시 시도해주세요' : e.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요'
@@ -3393,6 +3453,9 @@
       openModal('sync-modal');
     });
     document.getElementById('sync-now-btn').addEventListener('click', () => syncNow());
+    // 저장 안 끝났는데 닫으려 하면 경고, 다른 앱으로 넘어가면 바로 저장
+    window.addEventListener('beforeunload', (e) => { if (syncDirty) { e.preventDefault(); e.returnValue = ''; } });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && syncDirty) { clearTimeout(syncTimer); syncTimer = null; syncNow(); } });
     let lastVisibleSync = 0;
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && Date.now() - lastVisibleSync > 30000) { lastVisibleSync = Date.now(); syncNow(); }
@@ -3437,16 +3500,9 @@
       try { remembered = localStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
       let savedPw = null;
       try { savedPw = localStorage.getItem(GATE_PW_KEY); } catch (e) {}
-      // 비밀번호가 저장된 기기만 자동으로 열림 (자동 저장에 비밀번호가 필요해서, 예전에 기억만 해둔 기기는 한 번 더 물음)
-      if (remembered && savedPw && (state.seedVersion || 0) >= SEED_VERSION) { unlockApp(); return; }
-      // 기억된 기기는 저장된 비밀번호로 새 기본 데이터를 조용히 합침
-      if (remembered && savedPw) {
-        decryptSeed(savedPw).then((seed) => {
-          if (!seed) { document.getElementById('gate-input').focus(); return; }
-          seedChildren = seed; applySeed(); unlockApp();
-        }).catch(() => unlockApp());
-        return;
-      }
+      try { localStorage.removeItem('family_growth_tracker_gh_token'); } catch (e) {}
+      // 비밀번호가 저장된 기기는 바로 저장소에서 기록을 불러와 열림
+      if (remembered && savedPw) { openWithPw(savedPw, true); return; }
       setTimeout(() => document.getElementById('gate-input').focus(), 100);
     });
   </script>
