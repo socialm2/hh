@@ -466,7 +466,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 11:39:05</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:07:25</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -3330,6 +3330,7 @@
 
     async function syncNow() {
       const pw = syncPw();
+      if (SYNC_URL && !pw && !document.body.classList.contains('locked')) { setSync('err', '비밀번호를 다시 입력해야 저장돼요. 앱을 새로고침해주세요'); return; }
       if (!SYNC_URL || !pw || !window.crypto || !crypto.subtle || document.body.classList.contains('locked')) return;
       if (syncBusy) { syncAgain = true; return; }
       syncBusy = true;
@@ -3405,7 +3406,8 @@
       try { remembered = localStorage.getItem(GATE_KEY) === '1'; } catch (e) {}
       let savedPw = null;
       try { savedPw = localStorage.getItem(GATE_PW_KEY); } catch (e) {}
-      if (remembered && (state.seedVersion || 0) >= SEED_VERSION) { unlockApp(); return; }
+      // 비밀번호가 저장된 기기만 자동으로 열림 (자동 저장에 비밀번호가 필요해서, 예전에 기억만 해둔 기기는 한 번 더 물음)
+      if (remembered && savedPw && (state.seedVersion || 0) >= SEED_VERSION) { unlockApp(); return; }
       // 기억된 기기는 저장된 비밀번호로 새 기본 데이터를 조용히 합침
       if (remembered && savedPw) {
         decryptSeed(savedPw).then((seed) => {
