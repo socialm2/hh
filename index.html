@@ -410,6 +410,10 @@
     #home-head { display: none !important; } /* 제목 줄 없음: 헤더와 집 탭으로 충분 */
     #home-tabs { margin-top: 0 !important; }
     #space-subtitle:empty { display: none; }
+    @media (max-width: 380px) { #open-guide-btn > span:last-child { display: none; } #open-guide-btn { padding-left: .5rem; padding-right: .5rem; } #open-add-family-btn { padding-left: .6rem; padding-right: .6rem; } }
+    #gate.gate-auto #gate-input, #gate.gate-auto label, #gate.gate-auto .gate-hint { display: none; }
+    .fam-chip:not(.bg-teal-600) { border-color: #D6D9CF !important; }
+    @media (prefers-color-scheme: dark) { .fam-chip:not(.bg-teal-600) { border-color: rgba(255,255,255,.14) !important; } }
     .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
     .big-num { font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
     @media (prefers-color-scheme: light) {
@@ -449,7 +453,7 @@
       <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-600 text-white flex items-center justify-center text-2xl">📏</div>
       <div>
         <h1 class="text-lg font-bold text-slate-900">우리 가족 아이 성장노트</h1>
-        <p class="text-xs text-slate-500 mt-1">가족 비밀번호를 입력해주세요.</p>
+        <p class="gate-hint text-xs text-slate-500 mt-1">가족 비밀번호를 입력해주세요.</p>
       </div>
       <input id="gate-input" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="가족 비밀번호" class="w-full px-3 py-3 text-center tracking-widest text-lg font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
       <p id="gate-error" class="hidden text-xs font-semibold text-rose-600">비밀번호가 맞지 않아요.</p>
@@ -472,7 +476,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 15:24:19</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 16:06:01</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -514,7 +518,7 @@
       <div id="home-summary" class="grid grid-cols-2 gap-2.5"></div>
       <!-- 집 탭 -->
       <div id="home-tabs" class="flex items-center justify-between gap-2">
-        <div id="family-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0"></div>
+        <div id="family-filter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0 py-0.5"></div>
           <div id="family-actions" class="hidden flex items-center gap-1 shrink-0">
             <button id="rename-family-btn" type="button" aria-label="집 이름 수정" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" /></svg>
@@ -1776,17 +1780,18 @@
       const toggle = `<div class="inline-flex rounded-lg bg-slate-100 p-0.5 shrink-0">${mBtn('height')}${mBtn('weight')}</div>`;
       // 집마다 겹쳐보기 카드 (전체 화면이면 집 이름도 표시)
       const fams = [...new Set(list.map((c) => c.family))];
-      box.innerHTML = `<div class="grid grid-cols-1 ${fams.length > 1 ? 'lg:grid-cols-2' : ''} gap-3">` + fams.map((f, fi) => {
+      box.innerHTML = `<div class="grid grid-cols-1 ${fams.length > 1 ? 'md:grid-cols-2' : ''} gap-2.5">` + fams.map((f, fi) => {
         const kids = list.filter((c) => c.family === f);
-        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}</button>`).join('');
-        return `<div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-700">
+            <span class="w-2 h-2 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}</button>`).join('');
+        return `<div class="bg-white rounded-2xl border border-slate-200 ${isAll ? 'p-3.5 space-y-2' : 'p-4 space-y-3'}">
             ${isAll ? `<div class="flex items-center justify-between gap-2">
-              <button type="button" data-action="filter-family" data-family="${esc(f)}" class="text-base font-extrabold text-slate-900">${esc(f)} &rsaquo;</button>${toggle}</div>` : ''}
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3 flex-wrap min-w-0">${legend}</div>${isAll ? '' : toggle}
+              <button type="button" data-action="filter-family" data-family="${esc(f)}" class="text-[15px] font-extrabold text-slate-900 truncate">${esc(f)} &rsaquo;</button>${toggle}
             </div>
-            <div class="relative h-[260px] sm:h-[320px]"><canvas data-fam="${fi}"></canvas></div>
+            <div class="flex items-center gap-x-3 gap-y-1 flex-wrap">${legend}</div>` : `<div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-x-3 gap-y-1 flex-wrap min-w-0">${legend}</div>${toggle}
+            </div>`}
+            <div class="relative ${isAll ? (fams.length > 1 ? 'h-[185px] sm:h-[260px]' : 'h-[240px] sm:h-[300px]') : 'h-[260px] sm:h-[320px]'}"><canvas data-fam="${fi}"></canvas></div>
           </div>`;
       }).join('') + '</div>';
       box.querySelectorAll('canvas').forEach((cv) => {
@@ -1837,9 +1842,7 @@
         const active = state.selectedFamily === fam;
         return `
           <button type="button" data-action="filter-family" data-family="${esc(fam)}"
-            class="shrink-0 whitespace-nowrap px-4 py-2 text-sm font-bold rounded-full border ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-200 text-slate-600'}">
-            ${fam === '전체' ? '전체' : esc(fam)}
-          </button>`;
+            class="fam-chip shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white text-slate-600'}">${fam === '전체' ? '전체' : esc(fam)}</button>`;
       }).join('');
 
       const grid = document.getElementById('children-grid');
@@ -3122,31 +3125,44 @@
     document.getElementById('guide-banner').addEventListener('click', openGuide);
 
     // 비밀번호로 열기: 기본 데이터 풀기 → 저장소에서 기록 불러오기 → (예전 폰 기록 합치기) → 화면
-    async function openWithPw(pw, remember) {
+    async function openWithPw(pw, remember, auto) {
+      document.getElementById('gate').classList.toggle('gate-auto', !!auto);
       const errEl = document.getElementById('gate-error');
       const btn = document.getElementById('gate-submit');
       const setBtn = (t, dis) => { btn.textContent = t; btn.disabled = dis; };
       errEl.classList.add('hidden');
-      setBtn('확인 중…', true);
-      let seed = null;
-      try { seed = await decryptSeed(pw); } catch (err) {
-        errEl.textContent = '이 브라우저는 암호 해제를 지원하지 않아요. https 주소로 접속해주세요.';
-        errEl.classList.remove('hidden'); setBtn('들어가기', false); return false;
-      }
-      if (!seed) { errEl.textContent = '비밀번호가 맞지 않아요.'; errEl.classList.remove('hidden'); setBtn('들어가기', false); return false; }
-      seedChildren = seed; sessionPw = pw;
-      if (remember) { try { localStorage.setItem(GATE_KEY, '1'); localStorage.setItem(GATE_PW_KEY, pw); } catch (err) {} }
-      setBtn('기록 불러오는 중…', true);
-      let remote = null;
+      setBtn(auto ? '기록 불러오는 중…' : '여는 중…', true);
+      const fail = (msg, label) => { document.getElementById('gate').classList.remove('gate-auto'); errEl.textContent = msg; errEl.classList.remove('hidden'); setBtn(label || '들어가기', false); return false; };
+      if (!window.crypto || !crypto.subtle) return fail('이 브라우저는 암호 해제를 지원하지 않아요. https 주소로 접속해주세요.');
+      // 빠르게 열기: 저장소 읽기(인터넷)를 바로 시작하고, 기본 데이터 풀기는 꼭 필요할 때만
+      let raw = null;
       if (SYNC_URL) {
-        for (let i = 0; i < 3 && !remote; i++) {
-          try { remote = await readRemote(pw); } catch (err) { if (err.code === 'auth') break; await new Promise((r) => setTimeout(r, 800)); }
+        for (let i = 0; i < 3 && !raw; i++) {
+          try { raw = await gsCall({ op: 'read', auth: await authHash(pw) }); }
+          catch (err) {
+            if (err.code === 'auth') return fail('비밀번호가 맞지 않아요.');
+            if (err.code === 'locked') return fail('비밀번호가 여러 번 틀려 잠시 막혔어요. 10분 뒤 다시 해주세요.');
+            if (i < 2) await new Promise((r) => setTimeout(r, 600));
+          }
         }
-        if (!remote) {
-          errEl.textContent = '기록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.';
-          errEl.classList.remove('hidden'); setBtn('다시 시도', false); return false;
-        }
+        if (!raw) return fail('기록을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러주세요.', '다시 시도');
       }
+      let remote = null;
+      try {
+        const needSeedAlways = !raw || !raw.blob;
+        const [rem, seed] = await Promise.all([
+          raw ? readRemote(pw, raw) : Promise.resolve(null),
+          needSeedAlways ? decryptSeed(pw) : Promise.resolve(null)
+        ]);
+        remote = rem;
+        if (needSeedAlways && !seed) return fail('비밀번호가 맞지 않아요.');
+        if (!seed && remote && remote.data && (remote.data.seedVersion || 0) < SEED_VERSION) seedChildren = await decryptSeed(pw);
+        else if (seed) seedChildren = seed;
+      } catch (err) {
+        return fail(err && err.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요.' : '기록을 여는 중 문제가 생겼어요. 다시 눌러주세요.', '다시 시도');
+      }
+      sessionPw = pw;
+      if (remember) { try { localStorage.setItem(GATE_KEY, '1'); localStorage.setItem(GATE_PW_KEY, pw); } catch (err) {} }
       const ui = { ...DEFAULT_UI };
       const base = remote && remote.data ? remote.data : {};
       let data = { ...dataPart({}), ...base };
@@ -3370,8 +3386,8 @@
       return j;
     }
 
-    async function readRemote(pw) {
-      const r = await gsCall({ op: 'read', auth: await authHash(pw) });
+    async function readRemote(pw, pre) {
+      const r = pre || await gsCall({ op: 'read', auth: await authHash(pw) });
       if (!r.blob) return { sha: r.version || 0, data: null, salt: null };
       const file = JSON.parse(r.blob);
       const key = await syncKey(pw, file.salt);
@@ -3505,7 +3521,7 @@
       try { savedPw = localStorage.getItem(GATE_PW_KEY); } catch (e) {}
       try { localStorage.removeItem('family_growth_tracker_gh_token'); } catch (e) {}
       // 비밀번호가 저장된 기기는 바로 저장소에서 기록을 불러와 열림
-      if (remembered && savedPw) { openWithPw(savedPw, true); return; }
+      if (remembered && savedPw) { openWithPw(savedPw, true, true); return; }
       setTimeout(() => document.getElementById('gate-input').focus(), 100);
     });
   </script>
