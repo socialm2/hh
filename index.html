@@ -466,7 +466,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 10:09:14</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 10:12:14</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -3273,9 +3273,11 @@
       // text/plain 으로 보내야 브라우저 사전 요청 없이 Apps Script 에 바로 닿음
       const res = await fetch(SYNC_URL, { method: 'POST', redirect: 'follow', cache: 'no-store',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error('net ' + res.status);
-      const j = await res.json();
-      if (!j.ok) { const e = new Error(j.error || 'fail'); e.code = j.error; throw e; }
+      if (!res.ok) throw new Error('응답 ' + res.status);
+      const text = await res.text();
+      let j;
+      try { j = JSON.parse(text); } catch (err) { throw new Error('응답 형식 오류: ' + text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 60)); }
+      if (!j.ok) { const e = new Error(j.error || 'fail'); e.code = j.error; e.detail = j.detail; throw e; }
       return j;
     }
 
@@ -3342,7 +3344,8 @@
           catch (e) { if (e.code === 'conflict') continue; throw e; }
         }
       } catch (e) {
-        setSync('err', e.code === 'auth' ? '비밀번호가 맞지 않아요' : e.code === 'locked' ? '잠시 후 다시 시도해주세요' : e.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요' : '인터넷 연결을 확인해주세요');
+        setSync('err', e.code === 'auth' ? '비밀번호가 맞지 않아요' : e.code === 'locked' ? '잠시 후 다시 시도해주세요' : e.name === 'OperationError' ? '저장된 기록의 비밀번호가 달라요'
+          : e.code === 'server' ? `저장소 오류: ${e.detail || ''}` : `연결 실패 (${e.name}: ${String(e.message || '').slice(0, 80)})`);
       }
       syncBusy = false;
       if (syncAgain) { syncAgain = false; scheduleSync(); }
