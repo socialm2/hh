@@ -472,7 +472,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:26:00</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 12:32:49</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -3185,7 +3185,7 @@
     function dataPart(st) {
       return {
         children: st.children || [], archived: st.archived || [], families: st.families || [],
-        familiesUpdatedAt: st.familiesUpdatedAt || 0, deletedIds: st.deletedIds || [], deletedRecordIds: st.deletedRecordIds || []
+        familiesUpdatedAt: st.familiesUpdatedAt || 0, familyMeta: st.familyMeta || {}, deletedIds: st.deletedIds || [], deletedRecordIds: st.deletedRecordIds || []
       };
     }
     const stripRec = (r) => { const { updatedAt, ...x } = r; return JSON.stringify(x); };
@@ -3217,7 +3217,15 @@
         if (prev) Object.keys(prev.recs).forEach((id) => { if (!seen.has(id)) { tomb.add(id); changed = true; } });
       });
       if (Object.keys(syncSnap.kids).some((id) => !state.children.some((c) => c.id === id))) changed = true;
-      if (JSON.stringify(state.families || []) !== syncSnap.fam) { state.familiesUpdatedAt = now; changed = true; }
+      if (JSON.stringify(state.families || []) !== syncSnap.fam) {
+        // 집 추가·삭제·이름변경을 이름별 시각으로 기록 → 다른 기기와 합칠 때 빈 집도 사라지지 않게
+        const before = new Set(JSON.parse(syncSnap.fam)); const after = new Set(state.families || []);
+        const meta = { ...(state.familyMeta || {}) };
+        after.forEach((f) => { if (!before.has(f)) meta[f] = { ...(meta[f] || {}), added: now }; });
+        before.forEach((f) => { if (!after.has(f)) meta[f] = { ...(meta[f] || {}), removed: now }; });
+        state.familyMeta = meta;
+        state.familiesUpdatedAt = now; changed = true;
+      }
       if ((state.archived || []).length !== syncSnap.arch || (state.deletedIds || []).length !== syncSnap.del) changed = true;
       state.deletedRecordIds = [...tomb];
       takeSnapshot();
@@ -3246,11 +3254,23 @@
       const children = order.map((id) => kids.get(id))
         .filter((c) => !archived.has(c.id) && !deleted.has(c.id))
         .map((c) => ({ ...c, records: c.records.filter((r) => !tomb.has(r.id)) }));
-      const famBase = (b.familiesUpdatedAt || 0) > (a.familiesUpdatedAt || 0) ? b : a;
-      const families = [...(famBase.families || [])];
+      // 집 목록: 양쪽 목록을 합치고, 더 나중에 지워진(이름 바뀐) 집은 뺌. 아이가 있는 집은 항상 포함
+      const meta = {};
+      [a.familyMeta || {}, b.familyMeta || {}].forEach((m) => Object.keys(m).forEach((f) => {
+        const x = meta[f] || {}; const y = m[f] || {};
+        meta[f] = { added: Math.max(x.added || 0, y.added || 0), removed: Math.max(x.removed || 0, y.removed || 0) };
+      }));
+      const families = [];
+      [...(a.families || []), ...(b.families || [])].forEach((f) => {
+        const m = meta[f];
+        if (m && m.removed > m.added) return;
+        // 예전 버전에서 이름이 바뀐 빈 집(시각 기록 없음)은 버림. 아이가 있는 집은 아래에서 다시 넣음
+        if (!m && !children.some((c) => c.family === f)) return;
+        if (!families.includes(f)) families.push(f);
+      });
       children.forEach((c) => { if (!families.includes(c.family)) families.push(c.family); });
       return {
-        children, archived: [...archived.values()], families,
+        children, archived: [...archived.values()], families, familyMeta: meta,
         familiesUpdatedAt: Math.max(a.familiesUpdatedAt || 0, b.familiesUpdatedAt || 0),
         deletedIds: [...deleted], deletedRecordIds: [...tomb]
       };
