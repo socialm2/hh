@@ -491,7 +491,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 19:42:39</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 19:45:22</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -995,7 +995,7 @@
           <div><b>자동 저장</b> — 기록은 폰이 아니라 가족 저장소에 바로 저장돼서 어느 폰에서 열어도 같아요. 저장 버튼은 따로 없고, 구름은 저장 상태 표시예요(초록 = 저장됨). 열 때는 인터넷이 필요해요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">8</span>
-          <div><b>지우기</b> — 아이 화면의 연필(수정)에서 아이를 지울 수 있어요. 집 이름은 고른 집 탭을 한 번 더 누르면 바꿀 수 있어요.</div></li>
+          <div><b>이름·정보 고치기</b> — 아이 화면의 연필로 아이 정보를, 고른 집 탭을 한 번 더 눌러 집 이름을 고쳐요.</div></li>
         <li class="list-none"><div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[12px] text-amber-900 leading-relaxed">
           검진·접종 기간은 참고용이에요. 정확한 일정은 건강iN·예방접종도우미에서 확인하세요.
         </div></li>
@@ -2523,7 +2523,7 @@
     const MODAL_IDS = ['bday-modal', 'sync-modal', 'measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal', 'duplicate-modal', 'vaccine-modal'];
     function openModal(id) {
       // '지우기' 버튼은 '수정'으로 들어왔을 때만 (실제로는 보관함으로 옮김)
-      if (id === 'child-modal') document.getElementById('detail-delete-child-btn').classList.toggle('hidden', !document.getElementById('c-edit-id').value);
+      if (id === 'child-modal') document.getElementById('detail-delete-child-btn').classList.add('hidden'); // 아이 지우기 버튼은 쓰지 않음
       if (id === 'rename-family-modal') document.getElementById('delete-family-btn').classList.add('hidden'); // 집 지우기 버튼은 쓰지 않음
       document.getElementById(id).classList.remove('hidden');
       document.body.style.overflow = 'hidden';
