@@ -410,6 +410,9 @@
     #home-head { display: none !important; } /* 제목 줄 없음: 헤더와 집 탭으로 충분 */
     #home-tabs { margin-top: 0 !important; }
     .fam-chip { position: relative; }
+    .kid-pill { border-color: #C8D8C4; box-shadow: 0 1px 2px rgba(36,83,61,.10); }
+    .kid-go { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 9999px; background: #2F6B4F; color: #fff; font-size: 11px; line-height: 1; padding-bottom: 1px; }
+    @media (prefers-color-scheme: dark) { .kid-pill { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.18); color: #E8EEE9 !important; } }
     .fam-edit { position: absolute; top: -6px; right: -4px; width: 18px; height: 18px; border-radius: 9999px; background: #fff; color: #2F6B4F; border: 1.5px solid #2F6B4F; display: flex; align-items: center; justify-content: center; }
     #family-filter-bar { padding-top: 8px !important; padding-right: 6px; }
     #family-actions { display: none !important; } /* 수정은 고른 탭 안 연필, 아이 등록은 아이 카드 끝 */
@@ -488,7 +491,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 10:51:56</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 19:23:32</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -1829,15 +1832,16 @@
       const fams = [...new Set(list.map((c) => c.family))];
       box.innerHTML = `<div class="grid grid-cols-1 ${fams.length > 1 ? 'md:grid-cols-2' : ''} gap-2.5">` + fams.map((f, fi) => {
         const kids = list.filter((c) => c.family === f);
-        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="inline-flex items-center gap-1 text-[13px] font-semibold text-slate-700">
-            <span class="w-2 h-2 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}</button>`).join('');
+        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="kid-pill inline-flex items-center gap-1 pl-1.5 pr-1 py-1 text-[12.5px] font-bold whitespace-nowrap text-slate-800 rounded-full border bg-white active:scale-95 transition">
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}<span class="kid-go">&rsaquo;</span></button>`).join('');
         return `<div class="bg-white rounded-2xl border border-slate-200 ${isAll ? 'p-3.5 space-y-2' : 'p-4 space-y-3'}">
             ${isAll ? `<div class="flex items-center justify-between gap-2">
               <button type="button" data-action="filter-family" data-family="${esc(f)}" class="text-[15px] font-extrabold text-slate-900 truncate">${esc(f)} &rsaquo;</button>${toggle}
             </div>
-            <div class="flex items-center gap-x-3 gap-y-1 flex-wrap">${legend}</div>` : `<div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-x-3 gap-y-1 flex-wrap min-w-0">${legend}</div>${toggle}
-            </div>`}
+            <div class="flex items-center gap-1.5 flex-wrap">${legend}</div>` : `<div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 min-w-0 truncate">이름을 누르면 자세히 볼 수 있어요</span>${toggle}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">${legend}</div>`}
             <div class="relative ${isAll ? (fams.length > 1 ? 'h-[185px] sm:h-[260px]' : 'h-[240px] sm:h-[300px]') : 'h-[260px] sm:h-[320px]'}"><canvas data-fam="${fi}"></canvas></div>
           </div>`;
       }).join('') + '</div>';
@@ -1933,7 +1937,7 @@
                   <div class="flex items-center gap-1.5 min-w-0"><span class="text-base font-extrabold text-slate-900 truncate">${esc(c.name)}</span>${badge}</div>
                   <div class="text-xs text-slate-500">${formatAgeLabel(c.birthDate)}${isAll ? ' · ' + esc(c.family) : ''}</div>
                 </div>
-                <span class="text-slate-300 text-xl shrink-0">&rsaquo;</span>
+                <span class="shrink-0 inline-flex items-center gap-0.5 pl-2.5 pr-2 py-1 text-[11px] font-bold rounded-full bg-teal-50 text-teal-700 border border-teal-200">자세히 <span class="text-sm leading-none">&rsaquo;</span></span>
               </div>
               <div class="grid grid-cols-2 gap-2 mt-3">
                 ${stat('키', lh, 'cm', hPct)}
