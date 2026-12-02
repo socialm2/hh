@@ -414,7 +414,7 @@
     #family-filter-bar { padding-top: 8px !important; padding-right: 6px; }
     #family-actions { display: none !important; } /* 수정은 고른 탭 안 연필, 아이 등록은 아이 카드 끝 */
     #space-subtitle:empty { display: none; }
-    @media (max-width: 380px) { #open-guide-btn { padding-left: .55rem; padding-right: .55rem; } #open-add-family-btn { padding-left: .55rem; padding-right: .55rem; } #open-add-family-btn { gap: 2px; } #open-add-family-btn svg { width: .8rem; height: .8rem; } #open-guide-btn, #open-add-family-btn { font-size: 12px; padding-left: .45rem; padding-right: .45rem; } #open-sync-btn { width: 1.75rem; } #build-time { font-size: 9px; } #brand-home-btn h1 { overflow: visible; text-overflow: clip; } }
+    @media (max-width: 380px) { #open-guide-btn, #open-bday-btn { padding-left: .55rem; padding-right: .55rem; } #build-time { font-size: 9px; } #brand-home-btn h1 { overflow: visible; text-overflow: clip; } }
     #gate { background: linear-gradient(180deg, #EEF3EA 0%, #DCE8DA 100%) !important; }
     #gate-form { box-shadow: 0 12px 34px rgba(36,83,61,.16) !important; }
     #gate-bar { transition: width 3s cubic-bezier(.2,.7,.3,1); }
@@ -488,7 +488,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.01 21:30:20</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 09:22:15</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -499,9 +499,8 @@
         <button id="open-guide-btn" type="button" class="inline-flex items-center justify-center h-9 px-3 text-[13px] font-bold text-teal-700 bg-teal-50 border border-teal-200 rounded-xl">
           <span>설명서</span>
         </button>
-        <button id="open-add-family-btn" type="button" class="inline-flex items-center justify-center gap-1 h-9 px-3 text-[13px] font-bold text-white bg-teal-600 hover:bg-teal-700 border border-teal-600 rounded-xl transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
-          <span>집 만들기</span>
+<button id="open-bday-btn" type="button" class="inline-flex items-center justify-center gap-1 h-9 px-3 text-[13px] font-bold text-white bg-teal-600 hover:bg-teal-700 border border-teal-600 rounded-xl transition">
+          <span aria-hidden="true">🎂</span><span>생일</span>
         </button>
       </div>
     </div>
@@ -894,6 +893,39 @@
   </div>
 
   <!-- Modal: Generic Confirm -->
+  <div id="bday-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 pt-5 pb-2">
+        <h3 class="text-base font-bold text-slate-900">🎂 가족 생일</h3>
+        <button type="button" class="close-modal-btn text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="bday-list" class="px-5 overflow-y-auto divide-y divide-slate-100"></div>
+      <form id="bday-form" class="hidden px-5 py-3 space-y-2.5 border-t border-slate-100">
+        <input type="hidden" id="bd-id" />
+        <input id="bd-name" type="text" maxlength="12" placeholder="이름 (예: 할머니)" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <div class="flex gap-2">
+          <input id="bd-y" type="number" inputmode="numeric" placeholder="년(예: 1960)" class="w-0 flex-[1.4] px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="bd-m" type="number" inputmode="numeric" placeholder="월" class="w-0 flex-1 px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <input id="bd-d" type="number" inputmode="numeric" placeholder="일" class="w-0 flex-1 px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="flex items-center gap-4 text-sm text-slate-700">
+          <label class="inline-flex items-center gap-1.5"><input type="radio" name="bd-cal" value="solar" checked /> 양력</label>
+          <label class="inline-flex items-center gap-1.5"><input type="radio" name="bd-cal" value="lunar" /> 음력</label>
+        </div>
+        <div class="flex gap-2 justify-end items-center">
+          <button id="bd-delete" type="button" class="hidden mr-auto px-2 py-2 text-xs font-semibold text-slate-400 hover:text-rose-600">지우기</button>
+          <button id="bd-cancel" type="button" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl">취소</button>
+          <button type="submit" class="px-5 py-2 text-sm font-semibold text-white bg-teal-600 rounded-xl">저장</button>
+        </div>
+      </form>
+      <div id="bday-add-row" class="px-5 py-4">
+        <button id="bd-add" type="button" class="w-full py-2.5 text-sm font-bold text-teal-700 rounded-xl border-2 border-dashed border-slate-200">+ 생일 추가</button>
+      </div>
+    </div>
+  </div>
+
   <div id="sync-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl w-full max-w-sm shadow-xl border border-slate-200 p-5 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -939,7 +971,7 @@
           <div><b>앱으로 설치(처음 한 번)</b> — 삼성 인터넷·크롬: 주소창 오른쪽 <b>설치(⬇) 아이콘</b>을 누르거나 ⋮(≡) → <b>앱 설치 / 현재 페이지 추가 → 홈 화면</b>. 아이폰 사파리: 공유 → <b>홈 화면에 추가</b>. 이후엔 홈 화면의 <b>성장노트</b> 아이콘으로 열어요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-          <div><b>집 만들고 아이 등록</b> — 오른쪽 위 <b>[+ 집 만들기]</b>로 집을 만들고, 그 집 탭을 눌러 들어가 아래쪽 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
+          <div><b>집 만들고 아이 등록</b> — 탭 줄 끝의 <b>[+ 집]</b>으로 집을 만들고, 그 집 탭을 눌러 들어가 아래쪽 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
           <div><b>키·몸무게 기록</b> — 아이를 누르고 <b>[+ 기록]</b>. 아는 값만 넣어도 돼요. 고칠 땐 아래 <b>측정 이력</b>을 펼쳐 해당 줄을 눌러요.</div></li>
@@ -955,6 +987,9 @@
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">7</span>
           <div><b>검진·접종</b> — 아이 화면 <b>[검진·접종]</b> 탭에서 끝난 항목을 체크해요. 다가오는 일정은 첫 화면에 떠요.</div></li>
+        <li class="flex gap-3">
+          <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">🎂</span>
+          <div><b>가족 생일</b> — 오른쪽 위 <b>[🎂 생일]</b>에서 가족 생일을 가까운 순서로 봐요. 음력 생일은 올해 양력 날짜로 자동 계산돼요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">8</span>
           <div><b>자동 저장</b> — 기록은 폰이 아니라 가족 저장소에 바로 저장돼서 어느 폰에서 열어도 같아요. 저장 버튼은 따로 없고, 구름은 저장 상태 표시예요(초록 = 저장됨). 열 때는 인터넷이 필요해요.</div></li>
@@ -981,7 +1016,7 @@
     const STORAGE_KEY = 'family_growth_tracker_v3';
     // 우리집 아이 기본 정보는 가족 비밀번호로 암호화되어 있음 (PBKDF2-SHA256 → AES-256-GCM)
     // 비밀번호는 코드에 없고, 올바른 비밀번호일 때만 복호화(인증 태그 검증)에 성공함
-    const ENCRYPTED_SEED = {"v":1,"iter":600000,"salt":"zCu3iIGskctQKWA4Maxctw==","iv":"MtPoLmkksg8xU17o","ct":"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"};
+    const ENCRYPTED_SEED = {"v":1,"iter":600000,"salt":"qFIpwVl0VqHBUB0QekIe3Q==","iv":"kXP5f8/OIqclYBj5","ct":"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"};
     const GATE_KEY = 'family_growth_tracker_unlocked';
     const GATE_PW_KEY = 'family_growth_tracker_gate_pw'; // 한 번 들어온 기기는 다시 묻지 않도록 보관
     const GUIDE_KEY = 'family_growth_tracker_guide_seen';
@@ -1128,7 +1163,7 @@
     };
 
     // 처음 열었을 때(또는 초기화 시) 들어가는 기본 데이터
-    const SEED_VERSION = 8;
+    const SEED_VERSION = 9;
     const DEFAULT_STATE = {
       ...DEFAULT_UI,
       seedVersion: 0,
@@ -1559,9 +1594,10 @@
     }
 
     // 다가오는 일정: 검진 마감(30일), 지금 시기 검진·접종, 생일(45일), 기록한 다음 예약일
-    function buildSchedule(children) {
+    function buildSchedule(children, withFamily) {
       const today = getTodayDate();
       const rows = [];
+      if (withFamily) birthdayRows().filter((r) => r.kind === 'person' && r.days !== null && r.days <= 30).forEach((r) => rows.push({ c: { id: '', name: r.name }, date: r.next, title: `생일${r.lunar ? ' (음력)' : ''}`, sub: r.days === 0 ? '오늘' : `D-${r.days}`, tone: 'bday', action: 'open-birthdays' }));
       children.forEach((c) => {
         const urgent = getUrgentItems(c);
         const urgentIds = new Set(urgent.map((u) => u.item.id));
@@ -1604,8 +1640,8 @@
         </${tag}>`;
     }
 
-    function renderSchedule(children) {
-      const rows = buildSchedule(children);
+    function renderSchedule(children, withFamily) {
+      const rows = buildSchedule(children, withFamily);
       const box = document.getElementById('schedule-box');
       const listEl = document.getElementById('schedule-list');
       const more = document.getElementById('schedule-more');
@@ -1863,12 +1899,12 @@
         return `
           <button type="button" data-action="filter-family" data-family="${esc(fam)}"
             class="fam-chip shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white text-slate-600'}">${fam === '전체' ? '전체' : esc(fam)}${active && fam !== '전체' ? '<span class="fam-edit"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-label="수정"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" /></svg></span>' : ''}</button>`;
-      }).join('');
+      }).join('') + '<button type="button" data-action="add-family" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border border-dashed border-teal-500 text-teal-700">+ 집</button>';
 
       const grid = document.getElementById('children-grid');
       if (list.length === 0) {
         grid.innerHTML = isAll
-          ? '<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">오른쪽 위 <b>집 만들기</b>로 시작하세요</div>'
+          ? '<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">탭 줄의 <b>+ 집</b>으로 시작하세요</div>'
           : `<button type="button" data-action="add-child-here" class="sm:col-span-2 lg:col-span-3 rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center text-sm text-slate-500 hover:border-teal-400">아직 아이가 없어요<br/><span class="inline-block mt-3 px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold">+ 아이 등록</span></button>`;
       } else {
         const stat = (label, l, unit, pct) => `
@@ -1908,7 +1944,7 @@
         }).join('') + (isAll ? '' : `<button type="button" data-action="add-child-here" class="rounded-2xl border-2 border-dashed border-slate-200 p-4 min-h-[76px] flex items-center justify-center gap-1.5 text-sm font-bold text-teal-700 hover:border-teal-400">+ 아이 등록</button>`);
       }
 
-      renderSchedule(list);
+      renderSchedule(list, isAll);
       orderHome();
       renderFamilyCharts(list, isAll);
     }
@@ -2486,7 +2522,7 @@
     }
 
     // ---------- 모달 ----------
-    const MODAL_IDS = ['sync-modal', 'measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal', 'duplicate-modal', 'vaccine-modal'];
+    const MODAL_IDS = ['bday-modal', 'sync-modal', 'measure-modal', 'pin-modal', 'rename-family-modal', 'child-modal', 'confirm-modal', 'guide-modal', 'duplicate-modal', 'vaccine-modal'];
     function openModal(id) {
       // '지우기' 버튼은 '수정'으로 들어왔을 때만 (실제로는 보관함으로 옮김)
       if (id === 'child-modal') document.getElementById('detail-delete-child-btn').classList.toggle('hidden', !document.getElementById('c-edit-id').value);
@@ -2520,12 +2556,16 @@
           { name: 'PBKDF2', salt: b64ToBytes(ENCRYPTED_SEED.salt), iterations: ENCRYPTED_SEED.iter, hash: 'SHA-256' },
           base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
         const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64ToBytes(ENCRYPTED_SEED.iv) }, key, b64ToBytes(ENCRYPTED_SEED.ct));
-        return JSON.parse(new TextDecoder().decode(plain));
+        const seed = JSON.parse(new TextDecoder().decode(plain));
+        if (Array.isArray(seed)) return seed;
+        seedBirthdays = seed.birthdays || [];
+        return seed.children || [];
       } catch (e) {
         return null;
       }
     }
 
+    var seedBirthdays = [];
     let seedChildren = null; // 이번 접속에서 복호화한 기본 아이 목록
 
     // 기본 아이·기록을 합침 (이미 있는 아이는 기록만 추가, 같은 기록은 건너뜀)
@@ -2561,6 +2601,11 @@
         });
         target.completedHealth = [...new Set([...target.completedHealth, ...d.completedHealth])];
       });
+      // v9: 가족 생일 기본 목록 (이미 있거나 지운 건 건너뜀)
+      if ((state.seedVersion || 0) < 9) {
+        const have = new Set((state.birthdays || []).map((b) => b.id)); const gone = new Set(state.deletedBirthdayIds || []);
+        state.birthdays = [...(state.birthdays || []), ...seedBirthdays.filter((b) => !have.has(b.id) && !gone.has(b.id)).map((b) => ({ ...b, updatedAt: 1 }))];
+      }
       state.seedVersion = SEED_VERSION;
       getFamilies();
       saveState();
@@ -2780,7 +2825,6 @@
     });
 
     document.getElementById('open-add-child-btn').addEventListener('click', openAddChild);
-    document.getElementById('open-add-family-btn').addEventListener('click', () => openFamilyModal('create'));
 
     document.getElementById('rename-family-btn').addEventListener('click', () => {
       if (state.selectedFamily !== '전체') openFamilyModal('rename');
@@ -3090,6 +3134,12 @@
         askConfirm('이전 체크를 취소할까요?',VACCINE_PARTS[id]?'이 묶음의 기존 확인 표시만 취소합니다. 개별 실제 접종 기록은 유지됩니다.':'실제 접종 기록은 삭제되지 않습니다.','체크 취소',()=>{
           child.completedHealth=child.completedHealth.filter(x=>x!==id);saveState();renderDetail();
         });
+      } else if (action === 'add-family') {
+        openFamilyModal('create');
+      } else if (action === 'open-birthdays') {
+        openBirthdays();
+      } else if (action === 'edit-bday') {
+        showBdayForm(btn.dataset.id);
       } else if (action === 'scroll-schedule') {
         const box = document.getElementById('schedule-box');
         box.dataset.expanded = '1';
@@ -3109,6 +3159,7 @@
         saveState();
         renderHome();
       } else if (action === 'open-child' || action === 'open-child-health') {
+        closeAllModals();
         state.selectedChildId = btn.dataset.id;
         state.detailTab = action === 'open-child' ? 'growth' : 'health';
         state.overlayChildIds = [];
@@ -3222,6 +3273,134 @@
     });
 
 
+
+    // ================= 가족 생일 =================
+    const lunarCache = new Map();
+    let lunarFmt = null;
+    function lunarOf(d) {
+      const key = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      if (lunarCache.has(key)) return lunarCache.get(key);
+      if (!lunarFmt) lunarFmt = new Intl.DateTimeFormat('ko-KR-u-ca-dangi', { month: 'numeric', day: 'numeric', timeZone: 'Asia/Seoul' });
+      let m = ''; let day = '';
+      lunarFmt.formatToParts(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)).forEach((p) => { if (p.type === 'month') m = p.value; if (p.type === 'day') day = p.value; });
+      const out = { m: parseInt(String(m).replace(/\D/g, ''), 10), d: parseInt(day, 10), leap: /윤|bis|閏|leap/i.test(m) };
+      lunarCache.set(key, out);
+      return out;
+    }
+    // from 이후(당일 포함) 처음 오는 음력 lm월 ld일의 양력 날짜. 그 달이 29일까지면 말일로.
+    function nextLunar(lm, ld, from) {
+      let fallback = null;
+      for (let i = 0; i < 400; i++) {
+        const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + i);
+        const l = lunarOf(d);
+        if (l.leap || l.m !== lm) { if (fallback) return fallback; continue; }
+        if (l.d === ld) return d;
+        if (ld === 30 && l.d === 29) fallback = d;
+      }
+      return fallback;
+    }
+    let lunarOk = null;
+    function lunarSupported() {
+      if (lunarOk === null) { try { const x = lunarOf(new Date(2026, 1, 17)); lunarOk = x.m === 1 && x.d === 1; } catch (e) { lunarOk = false; } }
+      return lunarOk;
+    }
+
+    // 사람마다 다음 생일(양력 날짜)·D-day·나이
+    function birthdayRows() {
+      const today = getTodayDate();
+      const rows = [];
+      const push = (o, y, mo, da, lunar) => {
+        let next = null;
+        if (lunar) next = lunarSupported() ? nextLunar(mo, da, today) : null;
+        else {
+          next = new Date(today.getFullYear(), mo - 1, da);
+          if (next.getMonth() !== mo - 1) next = new Date(today.getFullYear(), mo, 0); // 2월 29일생
+          if (next < today) { next = new Date(today.getFullYear() + 1, mo - 1, da); if (next.getMonth() !== mo - 1) next = new Date(today.getFullYear() + 1, mo, 0); }
+        }
+        const days = next ? Math.round((next - today) / 86400000) : null;
+        let age = null;
+        if (next && y) { age = next.getFullYear() - y; if (lunar && mo >= 11 && next.getMonth() <= 2) age -= 1; }
+        rows.push({ ...o, y, mo, da, lunar, next, days, age });
+      };
+      (state.birthdays || []).forEach((b) => { const [y, mo, da] = String(b.date).split('-').map(Number); push({ id: b.id, name: b.name, kind: 'person' }, y, mo, da, !!b.lunar); });
+      state.children.forEach((c) => { const [y, mo, da] = c.birthDate.split('-').map(Number); push({ id: c.id, name: c.name, kind: 'child', family: c.family }, y, mo, da, false); });
+      rows.sort((a, b) => (a.days === null ? 9999 : a.days) - (b.days === null ? 9999 : b.days));
+      return rows;
+    }
+
+    function renderBirthdays() {
+      const WD = ['일', '월', '화', '수', '목', '금', '토'];
+      const rows = birthdayRows();
+      document.getElementById('bday-list').innerHTML = rows.length ? rows.map((r) => {
+        const when = r.next ? `${r.next.getMonth() + 1}월 ${r.next.getDate()}일 (${WD[r.next.getDay()]})` : '계산 불가';
+        const dd = r.days === null ? '' : r.days === 0 ? '오늘 🎉' : `D-${r.days}`;
+        const soon = r.days !== null && r.days <= 30;
+        const meta = [r.age !== null && r.age > 0 ? `만 ${r.age}세` : '', r.lunar ? `음력 ${r.mo}.${r.da}` : `${r.mo}.${r.da}`, r.kind === 'child' ? r.family : ''].filter(Boolean).join(' · ');
+        return `<button type="button" data-action="${r.kind === 'child' ? 'open-child' : 'edit-bday'}" data-id="${esc(r.id)}" class="w-full text-left flex items-center gap-3 py-3">
+            <span class="w-[86px] shrink-0 text-[13px] font-extrabold ${soon ? 'text-rose-600' : 'text-teal-700'}">${when}${r.next && r.next.getFullYear() !== getTodayDate().getFullYear() ? `<span class="block text-[10px] font-semibold text-slate-400">${r.next.getFullYear()}년</span>` : ''}</span>
+            <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-slate-900 truncate">${esc(r.name)}</span><span class="block text-[11px] text-slate-500 truncate">${esc(meta)}</span></span>
+            <span class="shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full ${soon ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600'}">${dd}</span>
+          </button>`;
+      }).join('') : '<p class="py-6 text-center text-sm text-slate-500">아직 등록된 생일이 없어요</p>';
+    }
+
+    function showBdayForm(id) {
+      const b = id ? (state.birthdays || []).find((x) => x.id === id) : null;
+      document.getElementById('bd-id').value = b ? b.id : '';
+      document.getElementById('bd-name').value = b ? b.name : '';
+      const [y, mo, da] = b ? String(b.date).split('-').map(Number) : ['', '', ''];
+      document.getElementById('bd-y').value = y; document.getElementById('bd-m').value = mo; document.getElementById('bd-d').value = da;
+      document.querySelector(`input[name="bd-cal"][value="${b && b.lunar ? 'lunar' : 'solar'}"]`).checked = true;
+      document.getElementById('bd-delete').classList.toggle('hidden', !b);
+      document.getElementById('bday-form').classList.remove('hidden');
+      document.getElementById('bday-add-row').classList.add('hidden');
+      document.getElementById('bd-name').focus();
+    }
+    function hideBdayForm() {
+      document.getElementById('bday-form').classList.add('hidden');
+      document.getElementById('bday-add-row').classList.remove('hidden');
+    }
+    function openBirthdays() {
+      closeAllModals();
+      hideBdayForm();
+      renderBirthdays();
+      openModal('bday-modal');
+    }
+    document.getElementById('open-bday-btn').addEventListener('click', openBirthdays);
+    document.getElementById('bd-add').addEventListener('click', () => showBdayForm(''));
+    document.getElementById('bd-cancel').addEventListener('click', hideBdayForm);
+    document.getElementById('bday-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('bd-name').value.trim();
+      const y = Number(document.getElementById('bd-y').value); const mo = Number(document.getElementById('bd-m').value); const da = Number(document.getElementById('bd-d').value);
+      const lunar = document.querySelector('input[name="bd-cal"]:checked').value === 'lunar';
+      if (!name) { showToast('이름을 넣어주세요.'); return; }
+      const maxDay = lunar ? 30 : new Date(2024, mo, 0).getDate();
+      if (!(y >= 1900 && y <= getTodayDate().getFullYear()) || !(mo >= 1 && mo <= 12) || !(da >= 1 && da <= maxDay)) { showToast('생년월일을 다시 확인해주세요.'); return; }
+      const date = `${y}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}`;
+      const id = document.getElementById('bd-id').value;
+      const list = [...(state.birthdays || [])];
+      const rec = { id: id || 'bd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, date, lunar, updatedAt: Date.now() };
+      const idx = list.findIndex((x) => x.id === id);
+      if (idx >= 0) list[idx] = rec; else list.push(rec);
+      state.birthdays = list;
+      saveState();
+      hideBdayForm(); renderBirthdays(); renderHome();
+      showToast('생일을 저장했어요.');
+    });
+    document.getElementById('bd-delete').addEventListener('click', () => {
+      const id = document.getElementById('bd-id').value;
+      const b = (state.birthdays || []).find((x) => x.id === id);
+      if (!b) return;
+      askConfirm('생일을 지울까요?', `"${b.name}" 생일이 지워져요.`, '지우기', () => {
+        state.birthdays = (state.birthdays || []).filter((x) => x.id !== id);
+        state.deletedBirthdayIds = [...new Set([...(state.deletedBirthdayIds || []), id])];
+        saveState();
+        openBirthdays(); renderHome();
+        showToast('지웠어요.');
+      });
+    });
+
     // ================= 자동 저장 (구글 시트 · 앱에서 암호화) =================
     // 구글 Apps Script 웹앱 주소. 비어 있으면 자동 저장 꺼짐.
     const SYNC_URL = 'https://script.google.com/macros/s/AKfycbw7WrgFs65_4grkWZwKuS-ZdxZ7dAozV_tlXxxo4Vixx22nAn1rpWzTI7sFWNeqBugDkw/exec';
@@ -3244,7 +3423,8 @@
       return {
         children: st.children || [], archived: st.archived || [], families: st.families || [],
         seedVersion: st.seedVersion || 0, patchVersion: st.patchVersion || 0,
-        familiesUpdatedAt: st.familiesUpdatedAt || 0, familyMeta: st.familyMeta || {}, deletedIds: st.deletedIds || [], deletedRecordIds: st.deletedRecordIds || []
+        familiesUpdatedAt: st.familiesUpdatedAt || 0, familyMeta: st.familyMeta || {}, deletedIds: st.deletedIds || [], deletedRecordIds: st.deletedRecordIds || [],
+        birthdays: st.birthdays || [], deletedBirthdayIds: st.deletedBirthdayIds || []
       };
     }
     const stripRec = (r) => { const { updatedAt, ...x } = r; return JSON.stringify(x); };
@@ -3257,7 +3437,7 @@
         const recs = {}; c.records.forEach((r) => { recs[r.id] = stripRec(r); });
         kids[c.id] = { prof: profileOf(c), health: [...(c.completedHealth || [])], vacc: vaccOf(c), recs };
       });
-      syncSnap = { kids, fam: JSON.stringify(state.families || []), arch: (state.archived || []).length, del: (state.deletedIds || []).length };
+      syncSnap = { kids, fam: JSON.stringify(state.families || []), arch: (state.archived || []).length, del: (state.deletedIds || []).length, bd: JSON.stringify(state.birthdays || []) };
     }
 
     // 바뀐 아이·기록에 시각 표시, 지운 기록은 기억 → 다른 기기와 합칠 때 사용
@@ -3294,6 +3474,7 @@
         state.familyMeta = meta;
         state.familiesUpdatedAt = now; changed = true;
       }
+      if (JSON.stringify(state.birthdays || []) !== syncSnap.bd) changed = true;
       if ((state.archived || []).length !== syncSnap.arch || (state.deletedIds || []).length !== syncSnap.del) changed = true;
       state.deletedRecordIds = [...tomb];
       takeSnapshot();
@@ -3368,7 +3549,11 @@
         children, archived: [...archived.values()], families, familyMeta: meta,
         seedVersion: Math.max(a.seedVersion || 0, b.seedVersion || 0), patchVersion: Math.max(a.patchVersion || 0, b.patchVersion || 0),
         familiesUpdatedAt: Math.max(a.familiesUpdatedAt || 0, b.familiesUpdatedAt || 0),
-        deletedIds: [...deleted], deletedRecordIds: [...tomb]
+        deletedIds: [...deleted], deletedRecordIds: [...tomb],
+        birthdays: (() => { const gone = new Set([...(a.deletedBirthdayIds || []), ...(b.deletedBirthdayIds || [])]); const m = new Map();
+          [...(a.birthdays || []), ...(b.birthdays || [])].forEach((x) => { const o = m.get(x.id); if (!o || (x.updatedAt || 0) > (o.updatedAt || 0)) m.set(x.id, x); });
+          return [...m.values()].filter((x) => !gone.has(x.id)); })(),
+        deletedBirthdayIds: [...new Set([...(a.deletedBirthdayIds || []), ...(b.deletedBirthdayIds || [])])]
       };
     }
 
@@ -3378,7 +3563,7 @@
       const deep = (v) => Array.isArray(v) ? v.map(deep) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = deep(v[k]); return o; }, {}) : v;
       return JSON.stringify(deep({
         children: sortBy(d.children).map((c) => ({ ...c, completedHealth: [...(c.completedHealth || [])].sort(), records: sortBy(c.records) })),
-        archived: sortBy(d.archived).map((c) => c.id), families: [...(d.families || [])].sort(),
+        archived: sortBy(d.archived).map((c) => c.id), families: [...(d.families || [])].sort(), birthdays: sortBy(d.birthdays), deletedBirthdayIds: [...(d.deletedBirthdayIds || [])].sort(),
         deletedIds: [...(d.deletedIds || [])].sort(), deletedRecordIds: [...(d.deletedRecordIds || [])].sort()
       }));
     }
