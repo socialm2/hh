@@ -488,7 +488,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 10:47:53</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 10:50:25</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -971,7 +971,7 @@
           <div><b>앱으로 설치(처음 한 번)</b> — 삼성 인터넷·크롬: 주소창 오른쪽 <b>설치(⬇) 아이콘</b>을 누르거나 ⋮(≡) → <b>앱 설치 / 현재 페이지 추가 → 홈 화면</b>. 아이폰 사파리: 공유 → <b>홈 화면에 추가</b>. 이후엔 홈 화면의 <b>성장노트</b> 아이콘으로 열어요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">2</span>
-          <div><b>집 만들고 아이 등록</b> — 탭 줄 끝의 <b>[+ 집]</b>으로 집을 만들고, 그 집 탭을 눌러 들어가 아래쪽 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
+          <div><b>아이 등록</b> — 우리 집 탭을 눌러 들어가 아래쪽 <b>[+ 아이 등록]</b>을 눌러요.</div></li>
         <li class="flex gap-3">
           <span class="shrink-0 w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center">3</span>
           <div><b>키·몸무게 기록</b> — 아이를 누르고 <b>[+ 기록]</b>. 아는 값만 넣어도 돼요. 고칠 땐 아래 <b>측정 이력</b>을 펼쳐 해당 줄을 눌러요.</div></li>
@@ -1899,12 +1899,12 @@
         return `
           <button type="button" data-action="filter-family" data-family="${esc(fam)}"
             class="fam-chip shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border ${active ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white text-slate-600'}">${fam === '전체' ? '전체' : esc(fam)}${active && fam !== '전체' ? '<span class="fam-edit"><svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-label="수정"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" /></svg></span>' : ''}</button>`;
-      }).join('') + '<button type="button" data-action="add-family" class="shrink-0 whitespace-nowrap px-3 py-1.5 text-[13px] font-bold rounded-full border border-dashed border-teal-500 text-teal-700">+ 집</button>';
+      }).join('');
 
       const grid = document.getElementById('children-grid');
       if (list.length === 0) {
         grid.innerHTML = isAll
-          ? '<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500">탭 줄의 <b>+ 집</b>으로 시작하세요</div>'
+          ? '<div class="sm:col-span-2 lg:col-span-3 rounded-2xl border border-dashed border-slate-200 p-10 text-center text-sm text-slate-500"><button type="button" data-action="add-family" class="font-bold text-teal-700 underline">집 만들기</button>로 시작하세요</div>'
           : `<button type="button" data-action="add-child-here" class="sm:col-span-2 lg:col-span-3 rounded-2xl border-2 border-dashed border-slate-200 p-10 text-center text-sm text-slate-500 hover:border-teal-400">아직 아이가 없어요<br/><span class="inline-block mt-3 px-4 py-2 rounded-xl bg-teal-600 text-white font-semibold">+ 아이 등록</span></button>`;
       } else {
         const stat = (label, l, unit, pct) => `
