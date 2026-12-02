@@ -411,7 +411,7 @@
     #home-tabs { margin-top: 0 !important; }
     .fam-chip { position: relative; }
     .kid-pill { border-color: #C8D8C4; box-shadow: 0 1px 2px rgba(36,83,61,.10); }
-    .kid-go { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 9999px; background: #2F6B4F; color: #fff; font-size: 11px; line-height: 1; padding-bottom: 1px; }
+    .kid-go { display: inline-flex; align-items: center; justify-content: center; width: auto; height: auto; background: none; color: #2F6B4F; font-size: 14px; font-weight: 800; line-height: 1; padding-bottom: 2px; }
     @media (prefers-color-scheme: dark) { .kid-pill { background: rgba(255,255,255,.06) !important; border-color: rgba(255,255,255,.18); color: #E8EEE9 !important; } }
     .fam-edit { position: absolute; top: -6px; right: -4px; width: 18px; height: 18px; border-radius: 9999px; background: #fff; color: #2F6B4F; border: 1.5px solid #2F6B4F; display: flex; align-items: center; justify-content: center; }
     #family-filter-bar { padding-top: 8px !important; padding-right: 6px; }
@@ -491,7 +491,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate leading-tight"><span class="sm:hidden">성장노트</span><span class="hidden sm:inline">우리 가족·친척 아이 성장노트</span></h1>
-          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 19:23:32</p>
+          <p id="build-time" class="text-[10px] leading-tight text-slate-400 whitespace-nowrap">26.12.02 19:37:22</p>
         </div>
       </button>
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
@@ -1826,22 +1826,19 @@
       if (typeof Chart === 'undefined' || !list.length) { box.innerHTML = ''; box.classList.add('hidden'); return; }
       box.classList.remove('hidden');
       const th = chartTheme();
-      const mBtn = (m) => `<button type="button" data-fmetric="${m}" class="fmetric-btn px-3 py-1 text-xs font-semibold rounded-md ${m === familyMetric ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}">${METRIC_META[m].label}</button>`;
+      const mBtn = (m) => `<button type="button" data-fmetric="${m}" class="fmetric-btn px-2 py-1 text-[11px] font-semibold rounded-md whitespace-nowrap ${m === familyMetric ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500'}">${METRIC_META[m].label}</button>`;
       const toggle = `<div class="inline-flex rounded-lg bg-slate-100 p-0.5 shrink-0">${mBtn('height')}${mBtn('weight')}</div>`;
       // 집마다 겹쳐보기 카드 (전체 화면이면 집 이름도 표시)
       const fams = [...new Set(list.map((c) => c.family))];
       box.innerHTML = `<div class="grid grid-cols-1 ${fams.length > 1 ? 'md:grid-cols-2' : ''} gap-2.5">` + fams.map((f, fi) => {
         const kids = list.filter((c) => c.family === f);
-        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="kid-pill inline-flex items-center gap-1 pl-1.5 pr-1 py-1 text-[12.5px] font-bold whitespace-nowrap text-slate-800 rounded-full border bg-white active:scale-95 transition">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(c.name)}<span class="kid-go">&rsaquo;</span></button>`).join('');
+        const legend = kids.map((c, i) => `<button type="button" data-action="open-child" data-id="${esc(c.id)}" class="kid-pill shrink-0 inline-flex items-center gap-1 pl-1.5 pr-1 py-1 text-[12px] font-bold whitespace-nowrap text-slate-800 rounded-full border bg-white active:scale-95 transition">
+            <span class="w-2 h-2 rounded-full" style="background:${th.palette[i % th.palette.length]}"></span>${esc(isAll && /^[가-힣]{3}$/.test(c.name) ? c.name.slice(1) : c.name)}<span class="kid-go">&rsaquo;</span></button>`).join('');
         return `<div class="bg-white rounded-2xl border border-slate-200 ${isAll ? 'p-3.5 space-y-2' : 'p-4 space-y-3'}">
-            ${isAll ? `<div class="flex items-center justify-between gap-2">
-              <button type="button" data-action="filter-family" data-family="${esc(f)}" class="text-[15px] font-extrabold text-slate-900 truncate">${esc(f)} &rsaquo;</button>${toggle}
+            <div class="flex ${kids.length > 2 ? 'items-start' : 'items-center'} gap-1">
+              ${isAll ? `<button type="button" data-action="filter-family" data-family="${esc(f)}" class="shrink-0 max-w-[40%] truncate text-[14px] font-extrabold text-slate-900 py-1">${esc(f)} &rsaquo;</button>` : ''}
+              <div class="flex items-center gap-1 ${kids.length > 2 ? 'flex-wrap' : 'flex-nowrap overflow-x-auto no-scrollbar'} min-w-0 flex-1 py-0.5">${legend}</div>${toggle}
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">${legend}</div>` : `<div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-400 min-w-0 truncate">이름을 누르면 자세히 볼 수 있어요</span>${toggle}
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap">${legend}</div>`}
             <div class="relative ${isAll ? (fams.length > 1 ? 'h-[185px] sm:h-[260px]' : 'h-[240px] sm:h-[300px]') : 'h-[260px] sm:h-[320px]'}"><canvas data-fam="${fi}"></canvas></div>
           </div>`;
       }).join('') + '</div>';
